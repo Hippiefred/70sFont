@@ -1,1575 +1,868 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MODAL COBALT8M // Web MIDI DIN Studio</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            chassis: '#0b0e14',
-            panel: '#131822',
-            panelLight: '#1a2130',
-            borderMetal: '#273142',
-            cyanGlow: '#00e5ff',
-            amberGlow: '#ff9100',
-            violetGlow: '#b388ff',
-          }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1970s Retro Type & Coffee Stain Font Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for 1970s Blackletter, Heavy Display & Retro fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Pirata+One&family=Almendra+Display&family=Bungee&family=Rubik+Mono+One&family=Bowlby+One+SC&family=Chango&family=Chewy&family=Spicy+Rice&family=Special+Elite&family=Coustard:wght@900&family=Playfair+Display:ital,wght@1,900&family=Fraunces:ital,opsz,wght@1,9..144,900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    <!-- FontAwesome / Lucide Icons via SVG -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: #f7f1e5;
+            background-image: radial-gradient(#e6d8c0 1px, transparent 1px);
+            background-size: 20px 20px;
         }
-      }
-    };
-  </script>
-  <style>
-    /* Custom Studio Hardware Styling & Scrollbars */
-    body {
-      background-color: #0b0e14;
-      color: #e2e8f0;
-      user-select: none;
-      -webkit-user-select: none;
-      overflow-x: hidden;
-    }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0b0e14;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #273142;
-      border-radius: 3px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #00e5ff;
-    }
+        /* 1970s Color Variables */
+        :root {
+            --vintage-cream: #fbf6ee;
+            --burnt-orange: #d95a2b;
+            --harvest-gold: #e5a93b;
+            --espresso-brown: #361f14;
+            --dark-roast: #22120b;
+            --avocado-green: #596b43;
+            --terracotta: #b84a39;
+        }
 
-    /* Hardware Brushed Panel Effect */
-    .hw-panel {
-      background: linear-gradient(180deg, #161c28 0%, #111620 100%);
-      border: 1px solid #263042;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      border-radius: 10px;
-    }
+        /* Custom paper grain texture */
+        .paper-texture {
+            background-color: #fbf6ee;
+            position: relative;
+        }
+        .paper-texture::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            opacity: 0.12;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
 
-    .hw-subpanel {
-      background: rgba(11, 14, 20, 0.65);
-      border: 1px solid #1e2636;
-      border-radius: 8px;
-    }
-
-    /* Rotary Knob Cursor & Interaction */
-    .knob-control {
-      cursor: ns-resize;
-      touch-action: none;
-    }
-    .knob-control:hover .knob-cap {
-      border-color: #475569;
-    }
-
-    /* Glowing LEDs */
-    .led-off {
-      background-color: #1e293b;
-      box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);
-    }
-    .led-cyan {
-      background-color: #00e5ff;
-      box-shadow: 0 0 8px #00e5ff, 0 0 14px rgba(0, 229, 255, 0.5);
-    }
-    .led-amber {
-      background-color: #ff9100;
-      box-shadow: 0 0 8px #ff9100, 0 0 14px rgba(255, 145, 0, 0.5);
-    }
-
-    /* Joystick Pad */
-    .joystick-arena {
-      background: radial-gradient(circle at center, #182030 0%, #0b0e14 75%);
-      border: 1px solid #273142;
-      touch-action: none;
-      cursor: crosshair;
-    }
-
-    /* Piano Keys */
-    .piano-white {
-      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
-      border: 1px solid #475569;
-      border-radius: 0 0 5px 5px;
-      transition: background 0.05s;
-    }
-    .piano-white:active, .piano-white.active {
-      background: #00e5ff;
-      box-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
-    }
-    .piano-black {
-      background: linear-gradient(180deg, #1e293b 0%, #090d14 100%);
-      border: 1px solid #000;
-      border-radius: 0 0 4px 4px;
-      z-index: 10;
-      transition: background 0.05s;
-    }
-    .piano-black:active, .piano-black.active {
-      background: #ff9100;
-      box-shadow: 0 0 12px rgba(255, 145, 0, 0.7);
-    }
-  </style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1e7d5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #bfa380;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #947754;
+        }
+    </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans text-sm">
+<body class="min-h-screen text-[#22120b] flex flex-col">
 
-  <!-- TOP HARDWARE HEADER BAR -->
-  <header class="sticky top-0 z-40 bg-[#0d1118]/95 backdrop-blur border-b border-borderMetal px-3 py-2.5 shadow-lg">
-    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-      
-      <!-- Brand Logo & Hardware Badge -->
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyanGlow/20 to-amberGlow/20 border border-cyanGlow/40 flex items-center justify-center shadow-inner">
-          <span class="font-mono font-bold text-cyanGlow text-base tracking-tighter">C8</span>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-bold tracking-wider text-white text-sm sm:text-base">MODAL <span class="text-cyanGlow">COBALT8M</span></h1>
-            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-amberGlow/15 text-amberGlow border border-amberGlow/30">5-PIN DIN STUDIO</span>
-          </div>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Web MIDI CC Controller &amp; Patch Librarian</p>
-        </div>
-      </div>
-
-      <!-- MIDI Port Routing & Channel Bar -->
-      <div class="flex flex-wrap items-center gap-2 bg-chassis/90 border border-borderMetal rounded-lg px-2.5 py-1.5">
-        <!-- TX / RX LEDs -->
-        <div class="flex items-center gap-2 pr-2 border-r border-borderMetal">
-          <div class="flex items-center gap-1" title="MIDI Out Activity (TX)">
-            <span id="led-tx" class="w-2.5 h-2.5 rounded-full led-off transition-all duration-75"></span>
-            <span class="text-[10px] font-mono text-slate-400">TX</span>
-          </div>
-          <div class="flex items-center gap-1" title="MIDI In Activity (RX)">
-            <span id="led-rx" class="w-2.5 h-2.5 rounded-full led-off transition-all duration-75"></span>
-            <span class="text-[10px] font-mono text-slate-400">RX</span>
-          </div>
-        </div>
-
-        <!-- MIDI Output Select -->
-        <div class="flex items-center gap-1.5">
-          <label for="midi-out-select" class="text-[10px] font-mono uppercase text-cyanGlow">OUT:</label>
-          <select id="midi-out-select" class="bg-panel border border-borderMetal text-slate-200 text-xs rounded px-2 py-1 focus:outline-none focus:border-cyanGlow max-w-[150px] sm:max-w-[190px]">
-            <option value="">-- Scanning MIDI --</option>
-          </select>
-        </div>
-
-        <!-- MIDI Input Select (Two-way DIN sync) -->
-        <div class="flex items-center gap-1.5">
-          <label for="midi-in-select" class="text-[10px] font-mono uppercase text-amberGlow">IN:</label>
-          <select id="midi-in-select" class="bg-panel border border-borderMetal text-slate-200 text-xs rounded px-2 py-1 focus:outline-none focus:border-amberGlow max-w-[150px] sm:max-w-[190px]">
-            <option value="">-- None (1-Way) --</option>
-          </select>
-        </div>
-
-        <!-- MIDI Channel -->
-        <div class="flex items-center gap-1.5 pl-1 border-l border-borderMetal">
-          <label for="midi-channel" class="text-[10px] font-mono uppercase text-slate-400">CH:</label>
-          <select id="midi-channel" class="bg-panel border border-borderMetal text-white font-mono text-xs rounded px-1.5 py-1 focus:outline-none focus:border-cyanGlow">
-            <!-- Populated 1-16 by JS -->
-          </select>
-        </div>
-
-        <!-- Rescan Button -->
-        <button id="btn-rescan-midi" title="Rescan Web MIDI Ports" class="p-1.5 rounded bg-panel hover:bg-panelLight border border-borderMetal text-slate-300 hover:text-cyanGlow transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-        </button>
-      </div>
-
-      <!-- Live MIDI Monitor Ticker -->
-      <div class="hidden xl:flex items-center gap-2 bg-black/60 border border-borderMetal rounded-lg px-3 py-1.5 font-mono text-xs min-w-[230px]">
-        <span class="text-[10px] text-slate-500 uppercase">MSG:</span>
-        <span id="midi-monitor-text" class="text-cyanGlow truncate">READY // 5-PIN DIN</span>
-      </div>
-    </div>
-  </header>
-
-  <!-- PATCH MANAGEMENT & QUICK ACTIONS TOOLBAR -->
-  <div class="bg-panel/80 border-b border-borderMetal px-3 py-2">
-    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-      
-      <!-- Navigation Tabs -->
-      <nav class="flex items-center gap-1 bg-chassis p-1 rounded-lg border border-borderMetal" role="tablist">
-        <button data-tab="synth" class="tab-btn active px-3 py-1.5 rounded-md text-xs font-semibold transition bg-cyanGlow/20 text-cyanGlow border border-cyanGlow/40">
-          1. SYNTH &amp; ENVELOPES
-        </button>
-        <button data-tab="modfx" class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-400 hover:text-white border border-transparent">
-          2. MOD MATRIX &amp; FX
-        </button>
-        <button data-tab="arpperf" class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-400 hover:text-white border border-transparent">
-          3. ARP / SEQ &amp; JOYSTICK
-        </button>
-      </nav>
-
-      <!-- Patch Librarian & Sound Design Tools -->
-      <div class="flex flex-wrap items-center gap-1.5">
-        <select id="patch-preset-select" class="bg-chassis border border-borderMetal text-xs text-slate-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:border-cyanGlow">
-          <option value="">-- Saved Patches --</option>
-        </select>
-
-        <button id="btn-save-patch" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-panelLight hover:bg-slate-700 border border-borderMetal text-slate-200 transition">
-          Save
-        </button>
-        <button id="btn-export-json" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-panelLight hover:bg-slate-700 border border-borderMetal text-slate-200 transition" title="Download Patch as JSON">
-          Export
-        </button>
-        <label class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-panelLight hover:bg-slate-700 border border-borderMetal text-slate-200 transition cursor-pointer" title="Load Patch JSON">
-          Import
-          <input type="file" id="input-import-json" accept=".json" class="hidden" />
-        </label>
-
-        <div class="h-4 w-[1px] bg-borderMetal mx-0.5"></div>
-
-        <!-- Send Full Patch Dump (5ms DIN-safe burst) -->
-        <button id="btn-send-dump" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-cyanGlow/15 hover:bg-cyanGlow/25 border border-cyanGlow/50 text-cyanGlow transition flex items-center gap-1.5" title="Send all current CC values over 5-pin DIN with 5ms pacing">
-          <span>⚡ Sync All CCs</span>
-        </button>
-
-        <!-- Alien Mutate Button -->
-        <button id="btn-alien-mutate" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-amberGlow/15 hover:bg-amberGlow/25 border border-amberGlow/50 text-amberGlow transition flex items-center gap-1.5" title="Randomize synthesis parameters for extraterrestrial sounds">
-          <span>👽 Alien Mutate</span>
-        </button>
-
-        <!-- Init Patch -->
-        <button id="btn-init-patch" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-chassis hover:bg-slate-800 border border-borderMetal text-slate-400 hover:text-white transition">
-          Init
-        </button>
-
-        <!-- MIDI Panic -->
-        <button id="btn-panic" class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-rose-950/60 hover:bg-rose-900/70 border border-rose-700/60 text-rose-300 transition" title="Send CC 123 All Notes Off & CC 120 All Sound Off">
-          PANIC
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOAST / STATUS NOTIFICATION BANNER -->
-  <div id="toast-container" class="fixed bottom-24 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- MAIN STUDIO WORKSPACE -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 space-y-4">
-
-    <!-- ===================================================================== -->
-    <!-- TAB 1: MAIN SYNTH, FILTER, ENVELOPES & LFOs                           -->
-    <!-- ===================================================================== -->
-    <section id="tab-synth" class="tab-content space-y-4">
-      
-      <!-- Top Row: Oscillators 1 & 2 + Voice + Filter -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        
-        <!-- OSCILLATORS & VOICE (8 cols on lg) -->
-        <div class="lg:col-span-8 hw-panel p-4 flex flex-col justify-between gap-4">
-          <div class="flex items-center justify-between border-b border-borderMetal pb-2">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-cyanGlow"></span>
-              <h2 class="text-xs font-bold uppercase tracking-widest text-cyanGlow">1. Oscillators &amp; Voice Architecture</h2>
-            </div>
-            <span class="text-[11px] font-mono text-slate-400">2x 4-Oscillator Groups // 34 Algorithms</span>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <!-- OSC 1 Group -->
-            <div class="hw-subpanel p-3 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-white tracking-wide">OSC GROUP 1</span>
-                <span class="text-[10px] font-mono text-cyanGlow">CC 62 / 16 / 19</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2 place-items-center" id="group-osc1"></div>
-              <div class="grid grid-cols-2 gap-2 place-items-center pt-1 border-t border-borderMetal/60" id="group-osc1-tune"></div>
-            </div>
-
-            <!-- OSC 2 Group -->
-            <div class="hw-subpanel p-3 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-white tracking-wide">OSC GROUP 2</span>
-                <span class="text-[10px] font-mono text-amberGlow">CC 63 / 17 / 20</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2 place-items-center" id="group-osc2"></div>
-              <div class="grid grid-cols-2 gap-2 place-items-center pt-1 border-t border-borderMetal/60" id="group-osc2-tune"></div>
-            </div>
-
-            <!-- MIX & VOICE Group -->
-            <div class="hw-subpanel p-3 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-white tracking-wide">MIX &amp; VOICE</span>
-                <span class="text-[10px] font-mono text-slate-400">CC 18 / 9 / 5</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2 place-items-center" id="group-voice-top"></div>
-              <div class="grid grid-cols-3 gap-2 place-items-center pt-1 border-t border-borderMetal/60" id="group-voice-bottom"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- MORPHABLE 4-POLE LADDER FILTER (4 cols on lg) -->
-        <div class="lg:col-span-4 hw-panel p-4 flex flex-col justify-between gap-3">
-          <div class="flex items-center justify-between border-b border-borderMetal pb-2">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amberGlow"></span>
-              <h2 class="text-xs font-bold uppercase tracking-widest text-amberGlow">2. Morphable Filter</h2>
-            </div>
-            <span class="text-[10px] font-mono text-slate-400">CC 34 / 35 / 33 / 42</span>
-          </div>
-
-          <!-- Live Filter Curve Visualizer SVG -->
-          <div class="bg-chassis border border-borderMetal rounded-lg p-2 relative overflow-hidden h-24 flex items-center justify-center">
-            <svg id="filter-visualizer" viewBox="0 0 260 80" class="w-full h-full">
-              <defs>
-                <linearGradient id="filterGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.35" />
-                  <stop offset="100%" stop-color="#00e5ff" stop-opacity="0.0" />
-                </linearGradient>
-              </defs>
-              <!-- Grid lines -->
-              <line x1="0" y1="20" x2="260" y2="20" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
-              <line x1="0" y1="40" x2="260" y2="40" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
-              <line x1="0" y1="60" x2="260" y2="60" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
-              <path id="filter-fill" d="" fill="url(#filterGrad)" />
-              <path id="filter-curve" d="" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round" />
-            </svg>
-            <span id="filter-mode-readout" class="absolute top-1.5 right-2 text-[10px] font-mono text-cyanGlow bg-panel/90 px-1.5 py-0.5 rounded border border-borderMetal">LP → BP → HP</span>
-          </div>
-
-          <!-- Filter Knobs -->
-          <div class="grid grid-cols-4 gap-2 place-items-center" id="group-filter"></div>
-        </div>
-      </div>
-
-      <!-- Middle Row: Envelopes (FEG, AEG, MEG, All EGs) -->
-      <div class="hw-panel p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between border-b border-borderMetal pb-2 gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-cyanGlow"></span>
-            <h2 class="text-xs font-bold uppercase tracking-widest text-cyanGlow">3. Envelope Generators (FEG / AEG / MEG &amp; Global)</h2>
-          </div>
-          <!-- Live Envelope Shape Visualizer -->
-          <div class="flex items-center gap-3">
-            <span class="text-[11px] font-mono text-slate-400">Active EG Preview: <strong id="active-eg-label" class="text-cyanGlow">FEG</strong></span>
-            <div class="w-40 h-9 bg-chassis border border-borderMetal rounded px-1 py-0.5">
-              <svg id="eg-visualizer" viewBox="0 0 160 32" class="w-full h-full">
-                <path id="eg-curve" d="M 4 28 L 30 4 L 70 16 L 120 16 L 154 28" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-          <!-- Filter EG -->
-          <div class="hw-subpanel p-3 space-y-2" data-eg-preview="FEG">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-cyanGlow">FILTER EG (FEG)</span>
-              <span class="text-[10px] font-mono text-slate-400">CC 22–25, 32, 81</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2 place-items-center" id="group-feg"></div>
-          </div>
-
-          <!-- Amp EG -->
-          <div class="hw-subpanel p-3 space-y-2" data-eg-preview="AEG">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-amberGlow">AMP EG (AEG)</span>
-              <span class="text-[10px] font-mono text-slate-400">CC 26–29, 51, 80</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2 place-items-center" id="group-aeg"></div>
-          </div>
-
-          <!-- Mod EG -->
-          <div class="hw-subpanel p-3 space-y-2" data-eg-preview="MEG">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-violetGlow">MOD EG (MEG)</span>
-              <span class="text-[10px] font-mono text-slate-400">CC 43–46, 49, 82</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2 place-items-center" id="group-meg"></div>
-          </div>
-
-          <!-- Global All EGs -->
-          <div class="hw-subpanel p-3 space-y-2 border-cyanGlow/25">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white">ALL EGs MACRO</span>
-              <span class="text-[10px] font-mono text-slate-400">CC 84–87</span>
-            </div>
-            <p class="text-[10px] text-slate-400 leading-tight">Simultaneously offsets Attack, Decay, Sustain &amp; Release across FEG, AEG &amp; MEG.</p>
-            <div class="grid grid-cols-2 gap-2 place-items-center pt-1" id="group-all-eg"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Row: LFOs 1, 2 & 3 -->
-      <div class="hw-panel p-4 space-y-3">
-        <div class="flex items-center justify-between border-b border-borderMetal pb-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-amberGlow"></span>
-            <h2 class="text-xs font-bold uppercase tracking-widest text-amberGlow">4. Low Frequency Oscillators (LFO 1 Global, LFO 2 &amp; LFO 3 Poly)</h2>
-          </div>
-          <span class="text-[11px] font-mono text-slate-400">Sine / Tri / Saw / Square / S&amp;H</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <!-- LFO 1 -->
-          <div class="hw-subpanel p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-cyanGlow">LFO 1 (GLOBAL)</span>
-              <span class="text-[10px] font-mono text-slate-400">CC 36, 37, 39, 52, 56</span>
-            </div>
-            <div class="grid grid-cols-5 gap-1.5 place-items-center" id="group-lfo1"></div>
-          </div>
-
-          <!-- LFO 2 -->
-          <div class="hw-subpanel p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-amberGlow">LFO 2 (POLY)</span>
-              <span class="text-[10px] font-mono text-slate-400">CC 47, 48, 50, 54, 57</span>
-            </div>
-            <div class="grid grid-cols-5 gap-1.5 place-items-center" id="group-lfo2"></div>
-          </div>
-
-          <!-- LFO 3 -->
-          <div class="hw-subpanel p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-violetGlow">LFO 3 (POLY)</span>
-              <span class="text-[10px] font-mono text-slate-400">CC 3, 13, 21</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2 place-items-center" id="group-lfo3"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 2: MODULATION MATRIX (SLOTS 1-8) & FX / GAIN                      -->
-    <!-- ===================================================================== -->
-    <section id="tab-modfx" class="tab-content hidden space-y-4">
-      
-      <!-- FX, Audio In & Gain Section -->
-      <div class="hw-panel p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between border-b border-borderMetal pb-2 gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-cyanGlow"></span>
-            <h2 class="text-xs font-bold uppercase tracking-widest text-cyanGlow">5. Stereo FX Engine, External Audio In &amp; Gain</h2>
-          </div>
-          <span class="text-[11px] font-mono text-slate-400">Tip: Route Mod Matrix Slots to FX1–3 Params A–F for live FX tweaks</span>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 place-items-center" id="group-fx-audio"></div>
-      </div>
-
-      <!-- 8-Slot Modulation Matrix -->
-      <div class="hw-panel p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between border-b border-borderMetal pb-2 gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-amberGlow"></span>
-            <h2 class="text-xs font-bold uppercase tracking-widest text-amberGlow">7. 8-Slot Modulation Matrix (Source → Destination → Depth)</h2>
-          </div>
-          <span class="text-[11px] font-mono text-slate-400">Sources: CC 100–107 // Destinations: CC 108–115 // Depths: CC 88–95</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="mod-matrix-grid">
-          <!-- 8 Mod Slots injected via JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 3: ARPEGGIATOR, SEQUENCER & PERFORMANCE / JOYSTICK                -->
-    <!-- ===================================================================== -->
-    <section id="tab-arpperf" class="tab-content hidden space-y-4">
-      
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        
-        <!-- Arpeggiator & Sequencer (7 cols) -->
-        <div class="lg:col-span-7 hw-panel p-4 space-y-4">
-          <div class="flex items-center justify-between border-b border-borderMetal pb-2">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-cyanGlow"></span>
-              <h2 class="text-xs font-bold uppercase tracking-widest text-cyanGlow">6. Arpeggiator &amp; Real-Time / Step Sequencer</h2>
-            </div>
-            <span class="text-[10px] font-mono text-slate-400">CC 53, 58–61, 67–72, 78, 79</span>
-          </div>
-
-          <!-- Arpeggiator Subpanel -->
-          <div class="hw-subpanel p-3 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-cyanGlow">ARPEGGIATOR</span>
-              <button id="btn-arp-toggle" class="px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-chassis border border-borderMetal text-slate-300 hover:border-cyanGlow transition">
-                ARP STATUS (CC 58)
-              </button>
-            </div>
-            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 place-items-center" id="group-arp"></div>
-          </div>
-
-          <!-- Sequencer Subpanel -->
-          <div class="hw-subpanel p-3 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-amberGlow">SEQUENCER CONTROLS</span>
-              <!-- Quick Transport / Action Triggers -->
-              <div class="flex flex-wrap gap-1.5">
-                <button data-cc="72" data-val="127" class="seq-trigger-btn px-2 py-1 rounded text-[11px] font-mono bg-rose-950/60 hover:bg-rose-800/70 border border-rose-700/60 text-rose-200">● REC (72)</button>
-                <button data-cc="68" data-val="127" class="seq-trigger-btn px-2 py-1 rounded text-[11px] font-mono bg-panelLight hover:bg-slate-700 border border-borderMetal text-slate-200">MUTE (68)</button>
-                <button data-cc="70" data-val="127" class="seq-trigger-btn px-2 py-1 rounded text-[11px] font-mono bg-panelLight hover:bg-slate-700 border border-borderMetal text-slate-200">HOLD (70)</button>
-                <button data-cc="71" data-val="127" class="seq-trigger-btn px-2 py-1 rounded text-[11px] font-mono bg-panelLight hover:bg-slate-700 border border-borderMetal text-slate-200">LOOP (71)</button>
-                <button data-cc="69" data-val="127" class="seq-trigger-btn px-2 py-1 rounded text-[11px] font-mono bg-amberGlow/20 hover:bg-amberGlow/30 border border-amberGlow/50 text-amberGlow">CLEAR (69)</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-3 sm:grid-cols-7 gap-2 place-items-center" id="group-seq"></div>
-          </div>
-        </div>
-
-        <!-- Performance, X/Y Joystick & System Messages (5 cols) -->
-        <div class="lg:col-span-5 hw-panel p-4 space-y-4">
-          <div class="flex items-center justify-between border-b border-borderMetal pb-2">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amberGlow"></span>
-              <h2 class="text-xs font-bold uppercase tracking-widest text-amberGlow">8. X/Y Joystick, Pedals &amp; System</h2>
-            </div>
-            <span class="text-[10px] font-mono text-slate-400">CC 1, 116, 117, 118</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-            <!-- Virtual X/Y Joystick -->
-            <div class="flex flex-col items-center gap-2">
-              <div id="joystick-pad" class="joystick-arena w-44 h-44 rounded-xl relative flex items-center justify-center shadow-inner">
-                <!-- Crosshairs -->
-                <div class="absolute inset-x-0 h-[1px] bg-borderMetal pointer-events-none"></div>
-                <div class="absolute inset-y-0 w-[1px] bg-borderMetal pointer-events-none"></div>
-                <span class="absolute top-1.5 text-[9px] font-mono text-cyanGlow pointer-events-none">Y+ (CC 1)</span>
-                <span class="absolute bottom-1.5 text-[9px] font-mono text-slate-400 pointer-events-none">Y- (CC 118)</span>
-                <span class="absolute left-1.5 text-[9px] font-mono text-slate-400 pointer-events-none">X- (117)</span>
-                <span class="absolute right-1.5 text-[9px] font-mono text-amberGlow pointer-events-none">X+ (116)</span>
-                <!-- Puck -->
-                <div id="joystick-puck" class="w-7 h-7 rounded-full bg-gradient-to-br from-cyanGlow to-blue-600 border-2 border-white shadow-[0_0_15px_rgba(0,229,255,0.8)] absolute pointer-events-none" style="left: calc(50% - 14px); top: calc(50% - 14px);"></div>
-              </div>
-              <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                <input type="checkbox" id="joystick-spring" checked class="accent-cyanGlow rounded" />
-                <span>Spring-return to center</span>
-              </label>
-            </div>
-
-            <!-- Pedals, Bank Change & System Buttons -->
-            <div class="space-y-3">
-              <div class="grid grid-cols-3 gap-2 place-items-center" id="group-perf-knobs"></div>
-              
-              <div class="hw-subpanel p-2.5 space-y-2">
-                <span class="text-[10px] font-mono uppercase text-slate-400 block">System &amp; MIDI Mode Commands</span>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button data-sys-cc="125" class="sys-cc-btn px-2 py-1.5 rounded text-[11px] font-mono bg-panelLight hover:bg-cyanGlow/20 border border-borderMetal hover:border-cyanGlow text-cyanGlow transition">Omni On (125)</button>
-                  <button data-sys-cc="124" class="sys-cc-btn px-2 py-1.5 rounded text-[11px] font-mono bg-panelLight hover:bg-slate-700 border border-borderMetal text-slate-300 transition">Omni Off (124)</button>
-                  <button data-sys-cc="121" class="sys-cc-btn px-2 py-1.5 rounded text-[11px] font-mono bg-panelLight hover:bg-amberGlow/20 border border-borderMetal hover:border-amberGlow text-amberGlow transition">Reset CCs (121)</button>
-                  <button data-sys-cc="120" class="sys-cc-btn px-2 py-1.5 rounded text-[11px] font-mono bg-rose-950/60 hover:bg-rose-800/70 border border-rose-700/60 text-rose-200 transition">Sound Off (120)</button>
+    <!-- Header / Navigation -->
+    <header class="border-b-4 border-[#22120b] bg-[#fbf6ee] p-4 md:px-8">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <span class="text-4xl">☕</span>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-black uppercase tracking-tight flex items-center gap-2">
+                        70<span class="text-[#d95a2b]">s</span> TYPE STUDIO
+                        <span class="text-xs bg-[#d95a2b] text-white px-2 py-0.5 rounded-full font-bold">COFFEE & INK EDITION</span>
+                    </h1>
+                    <p class="text-xs font-bold text-[#5c4333] tracking-widest uppercase">1970s Blackletter, Heavy Display & Coffee Stain Typography Maker</p>
                 </div>
-              </div>
             </div>
-          </div>
+            <div class="flex items-center gap-2 text-xs font-semibold bg-[#eae0cc] border-2 border-[#22120b] px-3 py-1.5 rounded-md">
+                <span class="inline-block w-2.5 height w-2.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                <span>LibreOffice & TTF Web-Ready Specimen Engine</span>
+            </div>
         </div>
+    </header>
 
-      </div>
-    </section>
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-  </main>
+        <!-- Left Toolbar / Controls (5 columns) -->
+        <section class="lg:col-span-5 flex flex-col gap-5">
+            
+            <!-- Tab Navigation -->
+            <div class="bg-[#fbf6ee] border-3 border-[#22120b] p-1.5 rounded-xl flex gap-1 shadow-[4px_4px_0px_#22120b]">
+                <button onclick="switchTab('text')" id="tab-text" class="flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg bg-[#22120b] text-[#fbf6ee] transition-all">
+                    ✏️ Text Designer
+                </button>
+                <button onclick="switchTab('specimen')" id="tab-specimen" class="flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg text-[#22120b] hover:bg-[#eae0cc] transition-all">
+                    🔤 A–Z Specimen
+                </button>
+                <button onclick="switchTab('stains')" id="tab-stains" class="flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg text-[#22120b] hover:bg-[#eae0cc] transition-all">
+                    ☕ Coffee Stains
+                </button>
+            </div>
 
-  <!-- BOTTOM AUDITION KEYBOARD BAR (ALWAYS ACCESSIBLE) -->
-  <footer class="bg-[#0d1118] border-t border-borderMetal px-3 py-2.5 mt-auto">
-    <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-      
-      <!-- Octave & Velocity Controls -->
-      <div class="flex items-center gap-3">
-        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Audition Keys</span>
-        <div class="flex items-center gap-1 bg-chassis border border-borderMetal rounded-md p-1">
-          <button id="btn-oct-down" class="px-2 py-0.5 text-xs font-mono bg-panel hover:bg-panelLight rounded text-slate-300">- Oct</button>
-          <span id="kbd-octave-display" class="px-2 text-xs font-mono text-cyanGlow font-bold">C3</span>
-          <button id="btn-oct-up" class="px-2 py-0.5 text-xs font-mono bg-panel hover:bg-panelLight rounded text-slate-300">+ Oct</button>
+            <!-- Main Control Panel -->
+            <div class="bg-[#fbf6ee] border-3 border-[#22120b] p-5 rounded-2xl shadow-[6px_6px_0px_#22120b] flex flex-col gap-4">
+                
+                <!-- Presets -->
+                <div>
+                    <label class="text-xs font-black uppercase tracking-wider text-[#5c4333] block mb-2">⚡ 1970s Style Presets</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="applyPreset('coffee')" class="p-2 border-2 border-[#22120b] rounded-lg bg-[#f0e4cf] hover:bg-[#d95a2b] hover:text-white text-xs font-bold text-left transition-all">
+                            ☕ Dark Roast Stain
+                        </button>
+                        <button onclick="applyPreset('groovy')" class="p-2 border-2 border-[#22120b] rounded-lg bg-[#f0e4cf] hover:bg-[#d95a2b] hover:text-white text-xs font-bold text-left transition-all">
+                            🕺 70s Psychedelic Groovy
+                        </button>
+                        <button onclick="applyPreset('blackletter')" class="p-2 border-2 border-[#22120b] rounded-lg bg-[#f0e4cf] hover:bg-[#d95a2b] hover:text-white text-xs font-bold text-left transition-all">
+                            📜 70s Gothic Blackletter
+                        </button>
+                        <button onclick="applyPreset('heavy-black')" class="p-2 border-2 border-[#22120b] rounded-lg bg-[#f0e4cf] hover:bg-[#d95a2b] hover:text-white text-xs font-bold text-left transition-all">
+                            🍩 Cooper-Style Heavy Black
+                        </button>
+                    </div>
+                </div>
+
+                <hr class="border-[#22120b]/20">
+
+                <!-- Text Input -->
+                <div id="control-text-group">
+                    <label class="text-xs font-black uppercase tracking-wider text-[#5c4333] block mb-1">Your Headline / Lettering</label>
+                    <textarea id="text-input" rows="2" class="w-full p-3 border-2 border-[#22120b] rounded-lg font-bold text-sm bg-white focus:ring-2 focus:ring-[#d95a2b] focus:outline-none" oninput="updateCanvas()">BREW STAIN</textarea>
+                </div>
+
+                <!-- Font Family Selection -->
+                <div>
+                    <label class="text-xs font-black uppercase tracking-wider text-[#5c4333] block mb-1">1970s Font Base</label>
+                    <select id="font-family" class="w-full p-2.5 border-2 border-[#22120b] rounded-lg font-bold text-sm bg-white" onchange="updateCanvas()">
+                        <optgroup label="70s Gothic & Blackletter Revival (TTF Styles)">
+                            <option value="UnifrakturMaguntia">UnifrakturMaguntia (Classic Gothic)</option>
+                            <option value="Pirata One" selected>Pirata One (Sharp 1970s Blackletter)</option>
+                            <option value="Almendra Display">Almendra Display (Editorial Gothic)</option>
+                        </optgroup>
+                        <optgroup label="70s Heavy 'Black' & Groovy Display">
+                            <option value="Fraunces">Fraunces 900 Black (Cooper/Windsor style)</option>
+                            <option value="Spicy Rice">Spicy Rice (Psychedelic 70s Round)</option>
+                            <option value="Chewy">Chewy (70s Heavy Bubble)</option>
+                            <option value="Rubik Mono One">Rubik Mono One (Heavy Block)</option>
+                            <option value="Bowlby One SC">Bowlby One SC (Retro Stamped)</option>
+                            <option value="Bungee">Bungee (Heavy Industrial / Woodblock)</option>
+                            <option value="Coustard">Coustard Black (Vintage Slab Serif)</option>
+                        </optgroup>
+                    </select>
+                    <div class="mt-1 text-[10px] text-[#785438] italic">These mimic LibreOffice-compatible TrueType (.ttf) open fonts.</div>
+                </div>
+
+                <!-- Font Styling & Size -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-bold text-[#5c4333] block mb-1">Font Size (px)</label>
+                        <input type="range" id="font-size" min="30" max="140" value="85" class="w-full accent-[#d95a2b]" oninput="updateCanvas()">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-[#5c4333] block mb-1">Letter Spacing</label>
+                        <input type="range" id="letter-spacing" min="-10" max="25" value="2" class="w-full accent-[#d95a2b]" oninput="updateCanvas()">
+                    </div>
+                </div>
+
+                <!-- 70s Warping / Curves -->
+                <div>
+                    <label class="text-xs font-black uppercase tracking-wider text-[#5c4333] block mb-1">70s Type Warp / Curve</label>
+                    <select id="warp-effect" class="w-full p-2 border-2 border-[#22120b] rounded-lg text-xs font-bold bg-white" onchange="updateCanvas()">
+                        <option value="none">Flat / Standard</option>
+                        <option value="arch-up">Arch Up (Classic 70s Signboard)</option>
+                        <option value="arch-down">Arch Down</option>
+                        <option value="wave">Wave / S-Curve (Psychedelic)</option>
+                        <option value="bulge">Bulge / Lens effect</option>
+                    </select>
+                </div>
+
+                <!-- 3D / Extrusion & Layering -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-bold text-[#5c4333] block mb-1">3D Extrusion Depth</label>
+                        <input type="range" id="shadow-depth" min="0" max="30" value="8" class="w-full accent-[#d95a2b]" oninput="updateCanvas()">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-[#5c4333] block mb-1">3D Layer Angle (°)</label>
+                        <input type="range" id="shadow-angle" min="0" max="360" value="135" class="w-full accent-[#d95a2b]" oninput="updateCanvas()">
+                    </div>
+                </div>
+
+                <!-- Coffee Stain / Ink Controls -->
+                <div class="border-t border-[#22120b]/15 pt-3">
+                    <span class="text-xs font-black uppercase tracking-wider text-[#361f14] block mb-2">☕ Coffee Stain & Bleed Parameters</span>
+                    <div class="space-y-2">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-[#5c4333]">
+                                <span>Porous Ink Bleed (Spread)</span>
+                                <span id="bleed-val">3</span>
+                            </div>
+                            <input type="range" id="bleed-intensity" min="0" max="12" value="3" class="w-full accent-[#d95a2b]" oninput="updateCanvas()">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-[#5c4333]">
+                                <span>Coffee Mug Ring Marks</span>
+                                <span id="rings-val">2</span>
+                            </div>
+                            <input type="range" id="coffee-rings" min="0" max="5" value="2" class="w-full accent-[#d95a2b]" oninput="updateCanvas()">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-[#5c4333]">
+                                <span>Espresso Splatters & Drops</span>
+                                <span id="splatters-val">25</span>
+                            </div>
+                            <input type="range" id="coffee-splatters" min="0" max="60" value="25" class="w-full accent-[#d95a2b]" oninput="updateCanvas()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Palette Selector -->
+                <div>
+                    <label class="text-xs font-black uppercase tracking-wider text-[#5c4333] block mb-1.5">Color Scheme</label>
+                    <div class="flex gap-2 flex-wrap">
+                        <button onclick="setPalette('#361f14', '#59321c', '#f5e6cf')" class="w-8 h-8 rounded-full border-2 border-[#22120b] bg-[#361f14] relative" title="Espresso Roast">
+                            <span class="absolute right-0 bottom-0 w-3 h-3 rounded-full bg-[#f5e6cf] border border-black"></span>
+                        </button>
+                        <button onclick="setPalette('#d95a2b', '#e5a93b', '#361f14')" class="w-8 h-8 rounded-full border-2 border-[#22120b] bg-[#d95a2b] relative" title="70s Sunset">
+                            <span class="absolute right-0 bottom-0 w-3 h-3 rounded-full bg-[#e5a93b] border border-black"></span>
+                        </button>
+                        <button onclick="setPalette('#596b43', '#d95a2b', '#f4ebd0')" class="w-8 h-8 rounded-full border-2 border-[#22120b] bg-[#596b43] relative" title="Avocado & Terracotta">
+                            <span class="absolute right-0 bottom-0 w-3 h-3 rounded-full bg-[#d95a2b] border border-black"></span>
+                        </button>
+                        <button onclick="setPalette('#22120b', '#b84a39', '#e5a93b')" class="w-8 h-8 rounded-full border-2 border-[#22120b] bg-[#22120b] relative" title="Dark Stain & Red">
+                            <span class="absolute right-0 bottom-0 w-3 h-3 rounded-full bg-[#b84a39] border border-black"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Background Style -->
+                <div>
+                    <label class="text-xs font-black uppercase tracking-wider text-[#5c4333] block mb-1.5">Canvas Canvas Background</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setBg('paper')" id="bg-paper" class="p-1.5 border-2 border-[#22120b] rounded bg-[#fbf6ee] text-[10px] font-bold text-center">📜 Paper</button>
+                        <button onclick="setBg('coffee')" id="bg-coffee" class="p-1.5 border border-[#22120b]/30 rounded bg-[#e8dcc4] text-[10px] font-bold text-center">☕ Coffee</button>
+                        <button onclick="setBg('transparent')" id="bg-trans" class="p-1.5 border border-[#22120b]/30 rounded bg-white text-[10px] font-bold text-center">🏁 Trans</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Download & Export Card -->
+            <div class="bg-[#22120b] text-[#fbf6ee] p-4 rounded-2xl border-3 border-[#22120b] shadow-[4px_4px_0px_#d95a2b] flex flex-col gap-3">
+                <h3 class="text-xs font-black tracking-widest uppercase text-[#e5a93b]">💾 Export & Use in LibreOffice / Graphic Tools</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="downloadCanvas('png')" class="bg-[#d95a2b] hover:bg-[#b84a39] text-[#fbf6ee] p-2.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5">
+                        📥 Download PNG
+                    </button>
+                    <button onclick="downloadSpecimen()" class="bg-[#e5a93b] hover:bg-[#c98f2b] text-[#22120b] p-2.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5">
+                        📜 Specimen PDF
+                    </button>
+                </div>
+                <div class="text-[10px] text-[#fbf6ee]/80 leading-relaxed">
+                    💡 <strong>Tip:</strong> Download as PNG to place directly in LibreOffice Writer/Impress or use the listed TTF fonts locally.
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Preview Canvas & Studio (7 columns) -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+            
+            <!-- Canvas Container -->
+            <div class="bg-[#fbf6ee] border-3 border-[#22120b] p-4 rounded-2xl shadow-[6px_6px_0px_#22120b] flex-1 flex flex-col min-h-[500px]">
+                
+                <!-- Canvas Toolbar / Status -->
+                <div class="flex justify-between items-center pb-3 border-b-2 border-[#22120b]/15 mb-3 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#d95a2b]"></span>
+                        <span class="font-black uppercase tracking-wider text-[#361f14]">LIVE 70s TYPE CANVAS</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="randomizeStains()" class="px-2.5 py-1 bg-[#eae0cc] hover:bg-[#d95a2b] hover:text-white border border-[#22120b] rounded font-bold text-[10px] transition-all">
+                            🔄 Re-Stain Canvas
+                        </button>
+                        <button onclick="clearCanvasStains()" class="px-2.5 py-1 bg-[#eae0cc] hover:bg-[#b84a39] hover:text-white border border-[#22120b] rounded font-bold text-[10px] transition-all">
+                            🧹 Wipe Stains
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Canvas Wrapper -->
+                <div class="flex-1 flex items-center justify-center relative overflow-hidden rounded-xl border-2 border-[#22120b]/20 bg-[#f7f1e5] paper-texture p-4" id="canvas-wrapper">
+                    <canvas id="type-canvas" class="max-w-full max-h-[560px] object-contain shadow-sm cursor-pointer" title="Click anywhere to add manual coffee stains!"></canvas>
+                </div>
+
+                <!-- Quick Canvas Info -->
+                <div class="pt-3 border-t-2 border-[#22120b]/15 mt-3 flex flex-wrap justify-between items-center text-[11px] font-bold text-[#5c4333]">
+                    <div>Canvas Size: <span id="canvas-dim">1000 × 750 px</span></div>
+                    <div class="flex items-center gap-1 text-[#d95a2b]">
+                        <span>🖱️ Click canvas to add custom espresso splashes & mug stains!</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Interactive Glyphs / Font Specimen Quick View -->
+            <div class="bg-[#fbf6ee] border-3 border-[#22120b] p-4 rounded-2xl shadow-[4px_4px_0px_#22120b]">
+                <h3 class="text-xs font-black tracking-wider uppercase text-[#361f14] mb-2 flex justify-between items-center">
+                    <span>🔤 1970s Character Glyphs (Quick Reference)</span>
+                    <span class="text-[10px] text-[#d95a2b]">TTF Compliant Character Map</span>
+                </h3>
+                <div class="grid grid-cols-13 gap-1 text-center font-bold text-sm text-[#22120b] bg-[#f0e4cf] p-2.5 rounded-lg border border-[#22120b]/20 overflow-x-auto" id="glyph-preview-strip">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#22120b] text-[#fbf6ee]/80 text-center py-4 text-xs mt-8 border-t-4 border-[#d95a2b]">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div>© 1970s Type Studio • Formatted for LibreOffice, Illustrator, and Print</div>
+            <div class="flex gap-4">
+                <span class="hover:text-white cursor-pointer">TrueType .TTF Ready</span>
+                <span>•</span>
+                <span class="hover:text-white cursor-pointer">Procedural Coffee Stain Shader</span>
+                <span>•</span>
+                <span class="hover:text-white cursor-pointer">100% Free Open Source</span>
+            </div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <span class="text-[10px] font-mono text-slate-400">VEL:</span>
-          <input type="range" id="kbd-velocity" min="1" max="127" value="100" class="w-20 accent-cyanGlow cursor-pointer" />
-          <span id="kbd-vel-val" class="text-[11px] font-mono text-slate-300 w-6">100</span>
-        </div>
-      </div>
-
-      <!-- Interactive 2-Octave Mini Keyboard -->
-      <div id="mini-keyboard" class="relative h-14 w-full sm:w-[540px] flex select-none">
-        <!-- Keys generated by JS -->
-      </div>
-
-      <!-- Sustain Pedal Hold Button -->
-      <div class="flex items-center gap-2">
-        <button id="btn-sustain-hold" class="px-3 py-2 rounded-lg text-xs font-mono font-semibold bg-panel border border-borderMetal text-slate-300 hover:border-amberGlow transition">
-          SUSTAIN (CC 64): OFF
-        </button>
-      </div>
-
-    </div>
-  </footer>
-
-  <!-- ======================================================================= -->
-  <!-- APPLICATION LOGIC (WEB MIDI DIN ENGINE + UI + PATCH LIBRARIAN)          -->
-  <!-- ======================================================================= -->
-  <script>
-    /**
-     * MODAL COBALT8 / COBALT8M COMPLETE MIDI CC SPECIFICATION
-     * Strictly mapped to every parameter in the user's CC reference PDF.
-     */
-    const COBALT8_PARAMS = [
-      // 1. Oscillators & Voice
-      { cc: 62, name: 'Osc1 Algo', group: 'osc1', default: 0, color: 'cyan', bipolar: false },
-      { cc: 16, name: 'Osc1 Param A', group: 'osc1', default: 0, color: 'cyan', bipolar: false },
-      { cc: 19, name: 'Osc1 Param B', group: 'osc1', default: 0, color: 'cyan', bipolar: false },
-      { cc: 14, name: 'Osc1 Tune', group: 'osc1-tune', default: 64, color: 'cyan', bipolar: true },
-      { cc: 15, name: 'Osc1 Fine', group: 'osc1-tune', default: 64, color: 'cyan', bipolar: true },
-
-      { cc: 63, name: 'Osc2 Algo', group: 'osc2', default: 0, color: 'amber', bipolar: false },
-      { cc: 17, name: 'Osc2 Param A', group: 'osc2', default: 0, color: 'amber', bipolar: false },
-      { cc: 20, name: 'Osc2 Param B', group: 'osc2', default: 0, color: 'amber', bipolar: false },
-      { cc: 30, name: 'Osc2 Tune', group: 'osc2-tune', default: 64, color: 'amber', bipolar: true },
-      { cc: 31, name: 'Osc2 Fine', group: 'osc2-tune', default: 64, color: 'amber', bipolar: true },
-
-      { cc: 18, name: 'Osc Mix', group: 'voice-top', default: 64, color: 'cyan', bipolar: true },
-      { cc: 9,  name: 'Voice Mode', group: 'voice-top', default: 0, color: 'amber', bipolar: false },
-      { cc: 5,  name: 'Glide', group: 'voice-top', default: 64, color: 'cyan', bipolar: true },
-      { cc: 40, name: 'Octave', group: 'voice-bottom', default: 64, color: 'cyan', bipolar: true },
-      { cc: 75, name: 'Transpose', group: 'voice-bottom', default: 64, color: 'cyan', bipolar: true },
-      { cc: 96, name: 'Chord Mode', group: 'voice-bottom', default: 0, color: 'amber', bipolar: false },
-
-      // 2. Filter
-      { cc: 34, name: 'Cutoff', group: 'filter', default: 100, color: 'cyan', bipolar: false },
-      { cc: 35, name: 'Resonance', group: 'filter', default: 15, color: 'amber', bipolar: false },
-      { cc: 33, name: 'Morph', group: 'filter', default: 0, color: 'cyan', bipolar: false },
-      { cc: 42, name: 'Filter Type', group: 'filter', default: 0, color: 'amber', bipolar: false },
-
-      // 3. Envelopes (FEG, AEG, MEG & Global)
-      { cc: 22, name: 'FEG Attack', group: 'feg', default: 5, color: 'cyan', bipolar: false },
-      { cc: 23, name: 'FEG Decay', group: 'feg', default: 45, color: 'cyan', bipolar: false },
-      { cc: 24, name: 'FEG Sustain', group: 'feg', default: 60, color: 'cyan', bipolar: false },
-      { cc: 25, name: 'FEG Release', group: 'feg', default: 35, color: 'cyan', bipolar: false },
-      { cc: 32, name: 'FEG Amount', group: 'feg', default: 85, color: 'amber', bipolar: true },
-      { cc: 81, name: 'FEG Type', group: 'feg', default: 0, color: 'cyan', bipolar: false },
-
-      { cc: 26, name: 'AEG Attack', group: 'aeg', default: 2, color: 'amber', bipolar: false },
-      { cc: 27, name: 'AEG Decay', group: 'aeg', default: 50, color: 'amber', bipolar: false },
-      { cc: 28, name: 'AEG Sustain', group: 'aeg', default: 100, color: 'amber', bipolar: false },
-      { cc: 29, name: 'AEG Release', group: 'aeg', default: 30, color: 'amber', bipolar: false },
-      { cc: 51, name: 'AEG Depth', group: 'aeg', default: 127, color: 'cyan', bipolar: false },
-      { cc: 80, name: 'AEG Type', group: 'aeg', default: 0, color: 'amber', bipolar: false },
-
-      { cc: 43, name: 'MEG Attack', group: 'meg', default: 10, color: 'violet', bipolar: false },
-      { cc: 44, name: 'MEG Decay', group: 'meg', default: 50, color: 'violet', bipolar: false },
-      { cc: 45, name: 'MEG Sustain', group: 'meg', default: 64, color: 'violet', bipolar: false },
-      { cc: 46, name: 'MEG Release', group: 'meg', default: 40, color: 'violet', bipolar: false },
-      { cc: 49, name: 'MEG Depth', group: 'meg', default: 64, color: 'amber', bipolar: true },
-      { cc: 82, name: 'MEG Type', group: 'meg', default: 0, color: 'violet', bipolar: false },
-
-      { cc: 84, name: 'All Attack', group: 'all-eg', default: 64, color: 'cyan', bipolar: true },
-      { cc: 85, name: 'All Decay', group: 'all-eg', default: 64, color: 'cyan', bipolar: true },
-      { cc: 86, name: 'All Sustain', group: 'all-eg', default: 64, color: 'cyan', bipolar: true },
-      { cc: 87, name: 'All Release', group: 'all-eg', default: 64, color: 'cyan', bipolar: true },
-
-      // 4. LFOs (1, 2 & 3)
-      { cc: 36, name: 'LFO1 Rate', group: 'lfo1', default: 45, color: 'cyan', bipolar: false },
-      { cc: 37, name: 'LFO1 Depth', group: 'lfo1', default: 0, color: 'cyan', bipolar: false },
-      { cc: 39, name: 'LFO1 Shape', group: 'lfo1', default: 0, color: 'cyan', bipolar: false },
-      { cc: 52, name: 'LFO1 Sync', group: 'lfo1', default: 0, color: 'amber', bipolar: false },
-      { cc: 56, name: 'LFO1 Mode', group: 'lfo1', default: 0, color: 'cyan', bipolar: false },
-
-      { cc: 47, name: 'LFO2 Rate', group: 'lfo2', default: 55, color: 'amber', bipolar: false },
-      { cc: 48, name: 'LFO2 Depth', group: 'lfo2', default: 0, color: 'amber', bipolar: false },
-      { cc: 50, name: 'LFO2 Shape', group: 'lfo2', default: 0, color: 'amber', bipolar: false },
-      { cc: 54, name: 'LFO2 Sync', group: 'lfo2', default: 0, color: 'cyan', bipolar: false },
-      { cc: 57, name: 'LFO2 Mode', group: 'lfo2', default: 0, color: 'amber', bipolar: false },
-
-      { cc: 3,  name: 'LFO3 Rate', group: 'lfo3', default: 60, color: 'violet', bipolar: false },
-      { cc: 13, name: 'LFO3 Depth', group: 'lfo3', default: 0, color: 'violet', bipolar: false },
-      { cc: 21, name: 'LFO3 Shape', group: 'lfo3', default: 0, color: 'violet', bipolar: false },
-
-      // 5. FX & Audio / Gain
-      { cc: 73,  name: 'FX Amount', group: 'fx-audio', default: 40, color: 'cyan', bipolar: false },
-      { cc: 41,  name: 'Delay Mode', group: 'fx-audio', default: 0, color: 'amber', bipolar: false },
-      { cc: 55,  name: 'Delay Sync', group: 'fx-audio', default: 0, color: 'amber', bipolar: false },
-      { cc: 83,  name: 'Audio In', group: 'fx-audio', default: 0, color: 'cyan', bipolar: false },
-      { cc: 119, name: 'Patch Gain', group: 'fx-audio', default: 64, color: 'amber', bipolar: false },
-      { cc: 7,   name: 'Main Volume', group: 'fx-audio', default: 110, color: 'cyan', bipolar: false },
-
-      // 6. Arpeggiator & Sequencer
-      { cc: 58, name: 'Arp Status', group: 'arp', default: 0, color: 'cyan', bipolar: false },
-      { cc: 53, name: 'Arp Gate', group: 'arp', default: 64, color: 'cyan', bipolar: false },
-      { cc: 59, name: 'Arp Octave', group: 'arp', default: 0, color: 'amber', bipolar: false },
-      { cc: 60, name: 'Arp Dir', group: 'arp', default: 0, color: 'amber', bipolar: false },
-      { cc: 61, name: 'Arp Div', group: 'arp', default: 64, color: 'cyan', bipolar: false },
-      { cc: 78, name: 'Swing', group: 'arp', default: 64, color: 'amber', bipolar: true },
-
-      { cc: 67, name: 'Seq Length', group: 'seq', default: 127, color: 'amber', bipolar: false },
-      { cc: 79, name: 'Seq Quantise', group: 'seq', default: 0, color: 'cyan', bipolar: false },
-      { cc: 68, name: 'Seq Mute', group: 'seq', default: 0, color: 'amber', bipolar: false },
-      { cc: 70, name: 'Seq Hold', group: 'seq', default: 0, color: 'cyan', bipolar: false },
-      { cc: 71, name: 'Seq Loop', group: 'seq', default: 0, color: 'cyan', bipolar: false },
-      { cc: 72, name: 'Seq Record', group: 'seq', default: 0, color: 'amber', bipolar: false },
-      { cc: 69, name: 'Seq Clear', group: 'seq', default: 0, color: 'amber', bipolar: false },
-
-      // 8. Performance Knobs
-      { cc: 0,  name: 'Bank Change', group: 'perf-knobs', default: 0, color: 'cyan', bipolar: false },
-      { cc: 11, name: 'Expr Pedal', group: 'perf-knobs', default: 0, color: 'amber', bipolar: false },
-      { cc: 64, name: 'Sustain', group: 'perf-knobs', default: 0, color: 'cyan', bipolar: false },
-    ];
-
-    // 7. Modulation Matrix Slots (1-8)
-    const MOD_MATRIX_SLOTS = [
-      { slot: 1, srcCC: 100, dstCC: 108, depCC: 88 },
-      { slot: 2, srcCC: 101, dstCC: 109, depCC: 89 },
-      { slot: 3, srcCC: 102, dstCC: 110, depCC: 90 },
-      { slot: 4, srcCC: 103, dstCC: 111, depCC: 91 },
-      { slot: 5, srcCC: 104, dstCC: 112, depCC: 92 },
-      { slot: 6, srcCC: 105, dstCC: 113, depCC: 93 },
-      { slot: 7, srcCC: 106, dstCC: 114, depCC: 94 },
-      { slot: 8, srcCC: 107, dstCC: 115, depCC: 95 },
-    ];
-
-    // Global State
-    const state = {
-      midiAccess: null,
-      midiOut: null,
-      midiIn: null,
-      channel: 0, // 0-indexed (0 = Channel 1)
-      ccValues: {},
-      knobElements: {}, // Map CC -> { arc, pointer, valText, defaultVal, color, bipolar }
-      activeEG: 'FEG',
-      baseOctave: 48, // C3
-      sustainOn: false,
-      savedPatches: {}
-    };
-
-    // Initialize default CC values
-    COBALT8_PARAMS.forEach(p => { state.ccValues[p.cc] = p.default; });
-    MOD_MATRIX_SLOTS.forEach(s => {
-      state.ccValues[s.srcCC] = 0;
-      state.ccValues[s.dstCC] = 0;
-      state.ccValues[s.depCC] = 64; // Bipolar center
-    });
-    // Joystick & Perf defaults
-    [1, 116, 117, 118].forEach(cc => { state.ccValues[cc] = 0; });
-
-    // =========================================================================
-    // WEB MIDI ENGINE (5-PIN DIN OPTIMIZED)
-    // =========================================================================
-    async function initWebMIDI() {
-      if (!navigator.requestMIDIAccess) {
-        showToast('Web MIDI API not supported in this browser. Use Chrome, Edge, or Opera.', 'error');
-        updateMonitor('WEB MIDI UNSUPPORTED');
-        return;
-      }
-      try {
-        state.midiAccess = await navigator.requestMIDIAccess({ sysex: false });
-        populateMIDIPorts();
-        state.midiAccess.onstatechange = () => populateMIDIPorts();
-        showToast('Web MIDI Ready. Select your 5-pin DIN interface.', 'success');
-      } catch (err) {
-        console.error('MIDI Access Error:', err);
-        showToast('MIDI permission denied or blocked.', 'error');
-      }
-    }
-
-    function populateMIDIPorts() {
-      const outSelect = document.getElementById('midi-out-select');
-      const inSelect = document.getElementById('midi-in-select');
-      const prevOut = outSelect.value;
-      const prevIn = inSelect.value;
-
-      outSelect.innerHTML = '<option value="">-- Select MIDI Out --</option>';
-      inSelect.innerHTML = '<option value="">-- None (1-Way DIN) --</option>';
-
-      state.midiAccess.outputs.forEach((port) => {
-        const opt = document.createElement('option');
-        opt.value = port.id;
-        opt.textContent = port.name;
-        outSelect.appendChild(opt);
-      });
-
-      state.midiAccess.inputs.forEach((port) => {
-        const opt = document.createElement('option');
-        opt.value = port.id;
-        opt.textContent = port.name;
-        inSelect.appendChild(opt);
-      });
-
-      // Restore previous selection or auto-select first available output
-      if (prevOut && state.midiAccess.outputs.has(prevOut)) {
-        outSelect.value = prevOut;
-      } else if (state.midiAccess.outputs.size > 0) {
-        const firstOut = state.midiAccess.outputs.values().next().value;
-        outSelect.value = firstOut.id;
-      }
-      selectMIDIOut(outSelect.value);
-
-      if (prevIn && state.midiAccess.inputs.has(prevIn)) {
-        inSelect.value = prevIn;
-        selectMIDIIn(prevIn);
-      }
-    }
-
-    function selectMIDIOut(portId) {
-      state.midiOut = portId ? state.midiAccess.outputs.get(portId) : null;
-      if (state.midiOut) {
-        updateMonitor(`OUT: ${state.midiOut.name}`);
-      }
-    }
-
-    function selectMIDIIn(portId) {
-      if (state.midiIn) {
-        state.midiIn.onmidimessage = null;
-      }
-      state.midiIn = portId ? state.midiAccess.inputs.get(portId) : null;
-      if (state.midiIn) {
-        state.midiIn.onmidimessage = handleIncomingMIDI;
-        showToast(`2-Way Sync enabled on ${state.midiIn.name}`, 'info');
-      }
-    }
-
-    function sendCC(cc, value, updateUI = false) {
-      const clamped = Math.max(0, Math.min(127, Math.round(value)));
-      state.ccValues[cc] = clamped;
-
-      if (updateUI) {
-        updateKnobVisual(cc, clamped);
-      }
-      updateVisualizersForCC(cc);
-
-      // Transmit over Web MIDI Out
-      if (state.midiOut) {
-        const status = 0xB0 | (state.channel & 0x0F);
-        state.midiOut.send([status, cc & 0x7F, clamped]);
-        blinkLED('led-tx', 'led-cyan');
-        updateMonitor(`TX CH${state.channel + 1} // CC ${cc} → ${clamped}`);
-      }
-    }
-
-    function sendNoteOn(note, velocity = 100) {
-      if (!state.midiOut) return;
-      const status = 0x90 | (state.channel & 0x0F);
-      state.midiOut.send([status, note & 0x7F, velocity & 0x7F]);
-      blinkLED('led-tx', 'led-cyan');
-      updateMonitor(`TX NOTE ON // #${note} VEL ${velocity}`);
-    }
-
-    function sendNoteOff(note) {
-      if (!state.midiOut) return;
-      const status = 0x80 | (state.channel & 0x0F);
-      state.midiOut.send([status, note & 0x7F, 0]);
-      blinkLED('led-tx', 'led-cyan');
-    }
-
-    function handleIncomingMIDI(event) {
-      const [status, data1, data2] = event.data;
-      const msgType = status & 0xF0;
-      const msgCh = status & 0x0F;
-
-      if (msgCh !== state.channel) return;
-
-      if (msgType === 0xB0) {
-        // Incoming CC from COBALT8M DIN Out
-        blinkLED('led-rx', 'led-amber');
-        state.ccValues[data1] = data2;
-        updateKnobVisual(data1, data2);
-        updateVisualizersForCC(data1);
-        updateMonitor(`RX CH${msgCh + 1} // CC ${data1} ← ${data2}`);
-      }
-    }
-
-    function blinkLED(id, activeClass) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.remove('led-off');
-      el.classList.add(activeClass);
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => {
-        el.classList.remove(activeClass);
-        el.classList.add('led-off');
-      }, 90);
-    }
-
-    function updateMonitor(text) {
-      const el = document.getElementById('midi-monitor-text');
-      if (el) el.textContent = text;
-    }
-
-    // =========================================================================
-    // ROTARY KNOB COMPONENT BUILDER (SVG + DRAG + WHEEL + DOUBLE-CLICK)
-    // =========================================================================
-    function createKnobElement({ cc, name, defaultVal, color = 'cyan', bipolar = false, size = 50 }) {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'knob-control flex flex-col items-center gap-1 p-1 rounded-lg hover:bg-white/[0.02] transition w-full max-w-[76px]';
-      wrapper.title = `${name} (MIDI CC ${cc}) — Drag vertically, scroll wheel, or double-click to reset`;
-
-      const strokeColor = color === 'amber' ? '#ff9100' : color === 'violet' ? '#b388ff' : '#00e5ff';
-
-      wrapper.innerHTML = `
-        <div class="flex items-center justify-between w-full px-0.5">
-          <span class="text-[9px] font-mono text-slate-500">CC${cc}</span>
-          <span class="knob-val text-[10px] font-mono font-bold text-slate-200">${defaultVal}</span>
-        </div>
-        <div class="relative flex items-center justify-center" style="width:${size}px;height:${size}px;">
-          <svg viewBox="0 0 60 60" class="w-full h-full overflow-visible">
-            <!-- Background Track Arc -->
-            <path d="M 13.5 46.5 A 23 23 0 1 1 46.5 46.5" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" />
-            <!-- Active Value Arc -->
-            <path class="knob-arc" d="" fill="none" stroke="${strokeColor}" stroke-width="4.5" stroke-linecap="round" />
-            <!-- Hardware Cap -->
-            <circle class="knob-cap" cx="30" cy="30" r="17" fill="#131822" stroke="#334155" stroke-width="1.5" />
-            <!-- Indicator Line -->
-            <line class="knob-pointer" x1="30" y1="30" x2="30" y2="15" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" />
-          </svg>
-        </div>
-        <span class="text-[10px] font-medium text-slate-300 text-center leading-tight truncate w-full">${name}</span>
-      `;
-
-      const arc = wrapper.querySelector('.knob-arc');
-      const pointer = wrapper.querySelector('.knob-pointer');
-      const valText = wrapper.querySelector('.knob-val');
-
-      state.knobElements[cc] = { arc, pointer, valText, defaultVal, color, bipolar };
-      updateKnobVisual(cc, state.ccValues[cc] ?? defaultVal);
-
-      // Drag Logic (Mouse + Touch)
-      let startY = 0;
-      let startVal = 0;
-
-      const onPointerMove = (e) => {
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        const deltaY = startY - clientY;
-        const sensitivity = e.shiftKey ? 0.25 : 0.75;
-        const newVal = Math.max(0, Math.min(127, Math.round(startVal + deltaY * sensitivity)));
-        if (newVal !== state.ccValues[cc]) {
-          sendCC(cc, newVal, true);
-        }
-      };
-
-      const onPointerUp = () => {
-        window.removeEventListener('mousemove', onPointerMove);
-        window.removeEventListener('mouseup', onPointerUp);
-        window.removeEventListener('touchmove', onPointerMove);
-        window.removeEventListener('touchend', onPointerUp);
-      };
-
-      const onPointerDown = (e) => {
-        e.preventDefault();
-        startY = e.touches ? e.touches[0].clientY : e.clientY;
-        startVal = state.ccValues[cc] ?? defaultVal;
-        window.addEventListener('mousemove', onPointerMove);
-        window.addEventListener('mouseup', onPointerUp);
-        window.addEventListener('touchmove', onPointerMove, { passive: false });
-        window.addEventListener('touchend', onPointerUp);
-      };
-
-      wrapper.addEventListener('mousedown', onPointerDown);
-      wrapper.addEventListener('touchstart', onPointerDown, { passive: false });
-
-      // Mouse Wheel Support
-      wrapper.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const step = e.deltaY < 0 ? 2 : -2;
-        const next = Math.max(0, Math.min(127, (state.ccValues[cc] ?? defaultVal) + step));
-        sendCC(cc, next, true);
-      }, { passive: false });
-
-      // Double-click to reset to default
-      wrapper.addEventListener('dblclick', () => {
-        sendCC(cc, defaultVal, true);
-      });
-
-      return wrapper;
-    }
-
-    function polarToCartesian(cx, cy, r, angleInDegrees) {
-      const rad = (angleInDegrees - 90) * Math.PI / 180.0;
-      return {
-        x: cx + (r * Math.cos(rad)),
-        y: cy + (r * Math.sin(rad))
-      };
-    }
-
-    function describeArc(cx, cy, r, startAngle, endAngle) {
-      if (Math.abs(endAngle - startAngle) < 0.5) return '';
-      const sweep = endAngle > startAngle ? 1 : 0;
-      const start = polarToCartesian(cx, cy, r, startAngle);
-      const end = polarToCartesian(cx, cy, r, endAngle);
-      const largeArcFlag = Math.abs(endAngle - startAngle) <= 180 ? '0' : '1';
-      return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArcFlag} ${sweep} ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
-    }
-
-    function updateKnobVisual(cc, val) {
-      const item = state.knobElements[cc];
-      if (!item) return;
-
-      const norm = val / 127; // 0 to 1
-      const minAngle = -135;
-      const maxAngle = 135;
-      const currentAngle = minAngle + norm * (maxAngle - minAngle);
-
-      // Update pointer rotation
-      item.pointer.setAttribute('transform', `rotate(${currentAngle.toFixed(1)} 30 30)`);
-
-      // Update arc
-      if (item.bipolar) {
-        item.arc.setAttribute('d', describeArc(30, 30, 23, 0, currentAngle));
-        const signed = val - 64;
-        item.valText.textContent = signed > 0 ? `+${signed}` : `${signed}`;
-      } else {
-        item.arc.setAttribute('d', describeArc(30, 30, 23, minAngle, currentAngle));
-        item.valText.textContent = val;
-      }
-    }
-
-    // =========================================================================
-    // LIVE SVG VISUALIZERS (FILTER & ENVELOPES)
-    // =========================================================================
-    function updateVisualizersForCC(cc) {
-      // Filter CCs: 33 Morph, 34 Cutoff, 35 Resonance, 42 Type
-      if ([33, 34, 35, 42].includes(cc)) {
-        renderFilterVisualizer();
-      }
-      // FEG CCs
-      if ([22, 23, 24, 25].includes(cc)) {
-        state.activeEG = 'FEG';
-        renderEGVisualizer();
-      }
-      // AEG CCs
-      if ([26, 27, 28, 29].includes(cc)) {
-        state.activeEG = 'AEG';
-        renderEGVisualizer();
-      }
-      // MEG CCs
-      if ([43, 44, 45, 46].includes(cc)) {
-        state.activeEG = 'MEG';
-        renderEGVisualizer();
-      }
-    }
-
-    function renderFilterVisualizer() {
-      const cutoff = state.ccValues[34] ?? 100;
-      const res = state.ccValues[35] ?? 15;
-      const morph = state.ccValues[33] ?? 0;
-
-      const cx = 20 + (cutoff / 127) * 210;
-      const peakY = Math.max(6, 42 - (res / 127) * 36);
-      const morphRatio = morph / 127; // 0 = LP, 0.5 = BP, 1 = HP
-
-      const leftFloor = 42 + morphRatio * 34; // Drops down as morph moves toward HP
-      const rightFloor = 76 - morphRatio * 34; // Rises up as morph moves toward HP
-
-      const d = `M 0 ${leftFloor.toFixed(1)} L ${Math.max(5, cx - 18).toFixed(1)} ${leftFloor.toFixed(1)} Q ${cx.toFixed(1)} ${peakY.toFixed(1)} ${Math.min(255, cx + 18).toFixed(1)} ${rightFloor.toFixed(1)} L 260 ${rightFloor.toFixed(1)}`;
-      const fillD = `${d} L 260 80 L 0 80 Z`;
-
-      document.getElementById('filter-curve').setAttribute('d', d);
-      document.getElementById('filter-fill').setAttribute('d', fillD);
-
-      const modeLabel = morph < 35 ? 'LOWPASS' : morph < 92 ? 'BANDPASS / NOTCH' : 'HIGHPASS';
-      document.getElementById('filter-mode-readout').textContent = `${modeLabel} (${morph})`;
-    }
-
-    function renderEGVisualizer() {
-      const labelEl = document.getElementById('active-eg-label');
-      const curveEl = document.getElementById('eg-curve');
-      if (!labelEl || !curveEl) return;
-
-      let a, d, s, r, color;
-      if (state.activeEG === 'AEG') {
-        a = state.ccValues[26]; d = state.ccValues[27]; s = state.ccValues[28]; r = state.ccValues[29];
-        color = '#ff9100';
-      } else if (state.activeEG === 'MEG') {
-        a = state.ccValues[43]; d = state.ccValues[44]; s = state.ccValues[45]; r = state.ccValues[46];
-        color = '#b388ff';
-      } else {
-        a = state.ccValues[22]; d = state.ccValues[23]; s = state.ccValues[24]; r = state.ccValues[25];
-        color = '#00e5ff';
-      }
-
-      labelEl.textContent = state.activeEG;
-      labelEl.style.color = color;
-      curveEl.setAttribute('stroke', color);
-
-      const xA = 4 + (a / 127) * 42;
-      const xD = xA + 6 + (d / 127) * 42;
-      const yS = 28 - (s / 127) * 24;
-      const xS = xD + 22;
-      const xR = Math.min(156, xS + 6 + (r / 127) * 38);
-
-      curveEl.setAttribute('d', `M 4 28 L ${xA.toFixed(1)} 4 L ${xD.toFixed(1)} ${yS.toFixed(1)} L ${xS.toFixed(1)} ${yS.toFixed(1)} L ${xR.toFixed(1)} 28`);
-    }
-
-    // =========================================================================
-    // BUILD ALL UI PANELS & CONTROLS
-    // =========================================================================
-    function buildAllControls() {
-      // Populate MIDI Channels 1-16
-      const chSelect = document.getElementById('midi-channel');
-      for (let i = 1; i <= 16; i++) {
-        const opt = document.createElement('option');
-        opt.value = i - 1;
-        opt.textContent = `${i}`;
-        chSelect.appendChild(opt);
-      }
-      chSelect.addEventListener('change', (e) => {
-        state.channel = parseInt(e.target.value, 10);
-        updateMonitor(`MIDI CHANNEL SET TO ${state.channel + 1}`);
-      });
-
-      // Populate Parameter Knobs into their respective containers
-      COBALT8_PARAMS.forEach((param) => {
-        const container = document.getElementById(`group-${param.group}`);
-        if (container) {
-          const knob = createKnobElement({
-            cc: param.cc,
-            name: param.name,
-            defaultVal: param.default,
-            color: param.color,
-            bipolar: param.bipolar,
-            size: param.group.startsWith('lfo') ? 44 : 48
-          });
-          container.appendChild(knob);
-        }
-      });
-
-      // Build 8-Slot Modulation Matrix
-      const modGrid = document.getElementById('mod-matrix-grid');
-      MOD_MATRIX_SLOTS.forEach((slot) => {
-        const card = document.createElement('div');
-        card.className = 'hw-subpanel p-3 space-y-2';
-        card.innerHTML = `
-          <div class="flex items-center justify-between border-b border-borderMetal/70 pb-1.5">
-            <span class="text-xs font-bold text-white">MOD SLOT ${slot.slot}</span>
-            <span class="text-[10px] font-mono text-slate-400">CC ${slot.srcCC}/${slot.dstCC}/${slot.depCC}</span>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5 place-items-center slot-knobs"></div>
-        `;
-        const knobHolder = card.querySelector('.slot-knobs');
-        knobHolder.appendChild(createKnobElement({ cc: slot.srcCC, name: 'Source', defaultVal: 0, color: 'cyan', size: 44 }));
-        knobHolder.appendChild(createKnobElement({ cc: slot.dstCC, name: 'Dest', defaultVal: 0, color: 'amber', size: 44 }));
-        knobHolder.appendChild(createKnobElement({ cc: slot.depCC, name: 'Depth', defaultVal: 64, color: 'violet', bipolar: true, size: 44 }));
-        modGrid.appendChild(card);
-      });
-
-      // Hovering over an EG card switches the live envelope curve preview
-      document.querySelectorAll('[data-eg-preview]').forEach((el) => {
-        el.addEventListener('mouseenter', () => {
-          state.activeEG = el.getAttribute('data-eg-preview');
-          renderEGVisualizer();
+    </footer>
+
+    <!-- Core App Logic -->
+    <script>
+        const canvas = document.getElementById('type-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // App state
+        let currentTab = 'text';
+        let primaryColor = '#361f14';
+        let secondaryColor = '#59321c';
+        let accentColor = '#f5e6cf';
+        let bgStyle = 'paper'; // 'paper', 'coffee', 'transparent'
+        let manualStains = [];
+
+        // Set dimensions
+        canvas.width = 1000;
+        canvas.height = 700;
+
+        // Ensure font is loaded before rendering
+        document.fonts.ready.then(() => {
+            updateCanvas();
         });
-      });
 
-      renderFilterVisualizer();
-      renderEGVisualizer();
-    }
+        // Event listeners
+        window.addEventListener('resize', updateCanvas);
+        canvas.addEventListener('click', addManualStain);
 
-    // =========================================================================
-    // VIRTUAL X/Y JOYSTICK & MINI AUDITION KEYBOARD
-    // =========================================================================
-    function initJoystick() {
-      const pad = document.getElementById('joystick-pad');
-      const puck = document.getElementById('joystick-puck');
-      const springCheckbox = document.getElementById('joystick-spring');
-      let dragging = false;
+        function switchTab(tab) {
+            currentTab = tab;
+            document.getElementById('tab-text').className = `flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${tab === 'text' ? 'bg-[#22120b] text-[#fbf6ee]' : 'text-[#22120b] hover:bg-[#eae0cc]'}`;
+            document.getElementById('tab-specimen').className = `flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${tab === 'specimen' ? 'bg-[#22120b] text-[#fbf6ee]' : 'text-[#22120b] hover:bg-[#eae0cc]'}`;
+            document.getElementById('tab-stains').className = `flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${tab === 'stains' ? 'bg-[#22120b] text-[#fbf6ee]' : 'text-[#22120b] hover:bg-[#eae0cc]'}`;
 
-      const updateJoystick = (clientX, clientY) => {
-        const rect = pad.getBoundingClientRect();
-        let nx = ((clientX - rect.left) / rect.width) * 2 - 1; // -1 to +1
-        let ny = -(((clientY - rect.top) / rect.height) * 2 - 1); // -1 to +1 (up is +1)
-
-        nx = Math.max(-1, Math.min(1, nx));
-        ny = Math.max(-1, Math.min(1, ny));
-
-        const px = ((nx + 1) / 2) * (rect.width - 28);
-        const py = ((-ny + 1) / 2) * (rect.height - 28);
-        puck.style.left = `${px}px`;
-        puck.style.top = `${py}px`;
-
-        // Map to COBALT8M Joystick CCs: X+ (116), X- (117), Y+ ModWheel (1), Y- (118)
-        const xPlus = nx > 0 ? Math.round(nx * 127) : 0;
-        const xMinus = nx < 0 ? Math.round(-nx * 127) : 0;
-        const yPlus = ny > 0 ? Math.round(ny * 127) : 0;
-        const yMinus = ny < 0 ? Math.round(-ny * 127) : 0;
-
-        if (xPlus !== state.ccValues[116]) sendCC(116, xPlus);
-        if (xMinus !== state.ccValues[117]) sendCC(117, xMinus);
-        if (yPlus !== state.ccValues[1]) sendCC(1, yPlus);
-        if (yMinus !== state.ccValues[118]) sendCC(118, yMinus);
-      };
-
-      const resetJoystick = () => {
-        const rect = pad.getBoundingClientRect();
-        puck.style.left = `${rect.width / 2 - 14}px`;
-        puck.style.top = `${rect.height / 2 - 14}px`;
-        sendCC(116, 0);
-        sendCC(117, 0);
-        sendCC(1, 0);
-        sendCC(118, 0);
-      };
-
-      pad.addEventListener('mousedown', (e) => {
-        dragging = true;
-        updateJoystick(e.clientX, e.clientY);
-      });
-      window.addEventListener('mousemove', (e) => {
-        if (dragging) updateJoystick(e.clientX, e.clientY);
-      });
-      window.addEventListener('mouseup', () => {
-        if (dragging) {
-          dragging = false;
-          if (springCheckbox.checked) resetJoystick();
-        }
-      });
-
-      pad.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        dragging = true;
-        updateJoystick(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: false });
-      pad.addEventListener('touchmove', (e) => {
-        e.preventDefault();
-        if (dragging) updateJoystick(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: false });
-      pad.addEventListener('touchend', () => {
-        dragging = false;
-        if (springCheckbox.checked) resetJoystick();
-      });
-    }
-
-    function initMiniKeyboard() {
-      const kbd = document.getElementById('mini-keyboard');
-      // 2 Octaves (24 semitones: C to B x2)
-      const notesPattern = [
-        { semi: 0, black: false }, { semi: 1, black: true },
-        { semi: 2, black: false }, { semi: 3, black: true },
-        { semi: 4, black: false },
-        { semi: 5, black: false }, { semi: 6, black: true },
-        { semi: 7, black: false }, { semi: 8, black: true },
-        { semi: 9, black: false }, { semi: 10, black: true },
-        { semi: 11, black: false },
-        { semi: 12, black: false }, { semi: 13, black: true },
-        { semi: 14, black: false }, { semi: 15, black: true },
-        { semi: 16, black: false },
-        { semi: 17, black: false }, { semi: 18, black: true },
-        { semi: 19, black: false }, { semi: 20, black: true },
-        { semi: 21, black: false }, { semi: 22, black: true },
-        { semi: 23, black: false }
-      ];
-
-      const whiteKeys = notesPattern.filter(n => !n.black);
-      const whiteWidthPct = 100 / whiteKeys.length;
-      let whiteIndex = 0;
-
-      notesPattern.forEach((n) => {
-        const key = document.createElement('div');
-        if (!n.black) {
-          key.className = 'piano-white h-full cursor-pointer';
-          key.style.width = `${whiteWidthPct}%`;
-          whiteIndex++;
-        } else {
-          key.className = 'piano-black h-[60%] absolute top-0 cursor-pointer';
-          key.style.width = `${whiteWidthPct * 0.62}%`;
-          key.style.left = `${(whiteIndex * whiteWidthPct) - (whiteWidthPct * 0.31)}%`;
+            if (tab === 'specimen') {
+                document.getElementById('text-input').value = "A B C D E F G H I J K L M\nN O P Q R S T U V W X Y Z\n0 1 2 3 4 5 6 7 8 9 & !";
+                document.getElementById('warp-effect').value = 'none';
+            } else if (tab === 'text') {
+                document.getElementById('text-input').value = "BREW STAIN";
+            } else if (tab === 'stains') {
+                document.getElementById('text-input').value = "DARK ROAST\nCOFFEE TYPE";
+                document.getElementById('coffee-rings').value = 4;
+                document.getElementById('coffee-splatters').value = 45;
+                document.getElementById('bleed-intensity').value = 6;
+            }
+            updateCanvas();
         }
 
-        const triggerOn = (e) => {
-          e.preventDefault();
-          const noteNum = state.baseOctave + n.semi;
-          const vel = parseInt(document.getElementById('kbd-velocity').value, 10);
-          key.classList.add('active');
-          sendNoteOn(noteNum, vel);
-        };
-        const triggerOff = () => {
-          if (!key.classList.contains('active')) return;
-          const noteNum = state.baseOctave + n.semi;
-          key.classList.remove('active');
-          sendNoteOff(noteNum);
-        };
+        function applyPreset(preset) {
+            const fontSelect = document.getElementById('font-family');
+            const warpSelect = document.getElementById('warp-effect');
+            const depthInput = document.getElementById('shadow-depth');
+            const sizeInput = document.getElementById('font-size');
+            const textInput = document.getElementById('text-input');
+            const bleed = document.getElementById('bleed-intensity');
+            const rings = document.getElementById('coffee-rings');
+            const splatters = document.getElementById('coffee-splatters');
 
-        key.addEventListener('mousedown', triggerOn);
-        key.addEventListener('mouseup', triggerOff);
-        key.addEventListener('mouseleave', triggerOff);
-        key.addEventListener('touchstart', triggerOn, { passive: false });
-        key.addEventListener('touchend', triggerOff);
-
-        kbd.appendChild(key);
-      });
-
-      // Octave Shift & Velocity Readout
-      const updateOctLabel = () => {
-        const oct = Math.floor(state.baseOctave / 12) - 1;
-        document.getElementById('kbd-octave-display').textContent = `C${oct}`;
-      };
-      document.getElementById('btn-oct-down').addEventListener('click', () => {
-        state.baseOctave = Math.max(12, state.baseOctave - 12);
-        updateOctLabel();
-      });
-      document.getElementById('btn-oct-up').addEventListener('click', () => {
-        state.baseOctave = Math.min(84, state.baseOctave + 12);
-        updateOctLabel();
-      });
-      document.getElementById('kbd-velocity').addEventListener('input', (e) => {
-        document.getElementById('kbd-vel-val').textContent = e.target.value;
-      });
-
-      // Sustain Toggle
-      const sustainBtn = document.getElementById('btn-sustain-hold');
-      sustainBtn.addEventListener('click', () => {
-        state.sustainOn = !state.sustainOn;
-        const val = state.sustainOn ? 127 : 0;
-        sendCC(64, val, true);
-        sustainBtn.textContent = `SUSTAIN (CC 64): ${state.sustainOn ? 'ON' : 'OFF'}`;
-        sustainBtn.classList.toggle('border-amberGlow', state.sustainOn);
-        sustainBtn.classList.toggle('text-amberGlow', state.sustainOn);
-      });
-    }
-
-    // =========================================================================
-    // PATCH MANAGEMENT, DIN-SAFE DUMP & ALIEN MUTATOR
-    // =========================================================================
-    async function sendFullPatchDump() {
-      if (!state.midiOut) {
-        showToast('Connect a MIDI Output port first to sync CCs.', 'error');
-        return;
-      }
-      const entries = Object.entries(state.ccValues);
-      showToast(`Syncing ${entries.length} CCs over 5-pin DIN...`, 'info');
-
-      for (const [ccStr, val] of entries) {
-        const cc = parseInt(ccStr, 10);
-        // Skip system reset / panic CCs during patch dump
-        if ([120, 121, 123, 124, 125].includes(cc)) continue;
-        sendCC(cc, val, false);
-        // 5ms pacing prevents 31.25 kbps 5-pin MIDI DIN buffer overflow
-        await new Promise(r => setTimeout(r, 5));
-      }
-      showToast('Full patch synced to COBALT8M!', 'success');
-    }
-
-    function alienMutate() {
-      // Randomizes core synthesis parameters while keeping Master Volume & Pitch safe
-      const synthCCs = [
-        62, 16, 19, 63, 17, 20, 18, 9, // Oscillators & Mix
-        34, 35, 33, 42,                // Filter
-        22, 23, 24, 25, 32,            // FEG
-        26, 27, 28, 29,                // AEG
-        43, 44, 45, 46, 49,            // MEG
-        36, 37, 39, 47, 48, 50, 3, 13, 21, // LFOs 1-3
-        73, 41                         // FX Amount & Delay Mode
-      ];
-
-      synthCCs.forEach((cc) => {
-        let val = Math.floor(Math.random() * 128);
-        // Keep AEG attack & sustain playable
-        if (cc === 26) val = Math.floor(Math.random() * 45);
-        if (cc === 28) val = 45 + Math.floor(Math.random() * 82);
-        if (cc === 34) val = 28 + Math.floor(Math.random() * 95);
-        state.ccValues[cc] = val;
-        updateKnobVisual(cc, val);
-      });
-
-      renderFilterVisualizer();
-      renderEGVisualizer();
-      sendFullPatchDump();
-      showToast('👽 Alien patch generated & transmitted!', 'success');
-    }
-
-    function initPatch() {
-      COBALT8_PARAMS.forEach(p => {
-        state.ccValues[p.cc] = p.default;
-        updateKnobVisual(p.cc, p.default);
-      });
-      MOD_MATRIX_SLOTS.forEach(s => {
-        state.ccValues[s.srcCC] = 0;
-        state.ccValues[s.dstCC] = 0;
-        state.ccValues[s.depCC] = 64;
-        updateKnobVisual(s.srcCC, 0);
-        updateKnobVisual(s.dstCC, 0);
-        updateKnobVisual(s.depCC, 64);
-      });
-      renderFilterVisualizer();
-      renderEGVisualizer();
-      sendFullPatchDump();
-    }
-
-    // LocalStorage & JSON Patch Import/Export
-    function loadSavedPatchesFromStorage() {
-      try {
-        const raw = localStorage.getItem('cobalt8m_web_patches');
-        state.savedPatches = raw ? JSON.parse(raw) : {};
-      } catch {
-        state.savedPatches = {};
-      }
-      refreshPatchDropdown();
-    }
-
-    function refreshPatchDropdown() {
-      const sel = document.getElementById('patch-preset-select');
-      sel.innerHTML = '<option value="">-- Saved Patches --</option>';
-      Object.keys(state.savedPatches).sort().forEach(name => {
-        const opt = document.createElement('option');
-        opt.value = name;
-        opt.textContent = name;
-        sel.appendChild(opt);
-      });
-    }
-
-    function applyPatchData(ccMap, patchName = 'Loaded Patch') {
-      Object.entries(ccMap).forEach(([ccStr, val]) => {
-        const cc = parseInt(ccStr, 10);
-        state.ccValues[cc] = val;
-        updateKnobVisual(cc, val);
-      });
-      renderFilterVisualizer();
-      renderEGVisualizer();
-      sendFullPatchDump();
-      showToast(`Loaded "${patchName}"`, 'success');
-    }
-
-    // =========================================================================
-    // UI TABS, BUTTON LISTENERS & TOAST NOTIFICATIONS
-    // =========================================================================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const borderCol = type === 'error' ? 'border-rose-500 text-rose-200' :
-                        type === 'success' ? 'border-cyanGlow text-cyanGlow' :
-                        'border-amberGlow text-amberGlow';
-      toast.className = `bg-panel/95 backdrop-blur border ${borderCol} px-3.5 py-2 rounded-lg shadow-xl text-xs font-medium transition-opacity duration-300`;
-      toast.textContent = message;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 300);
-      }, 2800);
-    }
-
-    function bindEvents() {
-      // Tab switching
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.tab-btn').forEach(b => {
-            b.classList.remove('active', 'bg-cyanGlow/20', 'text-cyanGlow', 'border-cyanGlow/40');
-            b.classList.add('text-slate-400', 'border-transparent');
-          });
-          btn.classList.add('active', 'bg-cyanGlow/20', 'text-cyanGlow', 'border-cyanGlow/40');
-          btn.classList.remove('text-slate-400', 'border-transparent');
-
-          const target = btn.getAttribute('data-tab');
-          document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
-          document.getElementById(`tab-${target}`).classList.remove('hidden');
-        });
-      });
-
-      // MIDI Port Selectors
-      document.getElementById('midi-out-select').addEventListener('change', (e) => selectMIDIOut(e.target.value));
-      document.getElementById('midi-in-select').addEventListener('change', (e) => selectMIDIIn(e.target.value));
-      document.getElementById('btn-rescan-midi').addEventListener('click', initWebMIDI);
-
-      // Patch Toolbar Buttons
-      document.getElementById('btn-send-dump').addEventListener('click', sendFullPatchDump);
-      document.getElementById('btn-alien-mutate').addEventListener('click', alienMutate);
-      document.getElementById('btn-init-patch').addEventListener('click', initPatch);
-
-      // MIDI Panic
-      document.getElementById('btn-panic').addEventListener('click', () => {
-        sendCC(123, 0);
-        sendCC(120, 0);
-        showToast('MIDI Panic sent (CC 123 & CC 120)', 'info');
-      });
-
-      // Save Patch to LocalStorage
-      document.getElementById('btn-save-patch').addEventListener('click', () => {
-        const defaultName = `Alien Patch ${Object.keys(state.savedPatches).length + 1}`;
-        // Inline modal-free prompt fallback using custom input dialog
-        const name = window.prompt('Enter patch name to save in browser:', defaultName);
-        if (!name) return;
-        state.savedPatches[name] = { ...state.ccValues };
-        localStorage.setItem('cobalt8m_web_patches', JSON.stringify(state.savedPatches));
-        refreshPatchDropdown();
-        document.getElementById('patch-preset-select').value = name;
-        showToast(`Saved "${name}" to browser storage`, 'success');
-      });
-
-      // Load Patch from Dropdown
-      document.getElementById('patch-preset-select').addEventListener('change', (e) => {
-        const name = e.target.value;
-        if (name && state.savedPatches[name]) {
-          applyPatchData(state.savedPatches[name], name);
+            if (preset === 'coffee') {
+                textInput.value = "DARK ROAST\nSTAIN TYPE";
+                fontSelect.value = "Pirata One";
+                warpSelect.value = "arch-up";
+                depthInput.value = 6;
+                sizeInput.value = 85;
+                bleed.value = 5;
+                rings.value = 3;
+                splatters.value = 40;
+                setPalette('#361f14', '#5c351b', '#ead9be');
+                setBg('paper');
+            } else if (preset === 'groovy') {
+                textInput.value = "GROOVY\nFUNK 1970";
+                fontSelect.value = "Spicy Rice";
+                warpSelect.value = "wave";
+                depthInput.value = 18;
+                sizeInput.value = 80;
+                bleed.value = 1;
+                rings.value = 1;
+                splatters.value = 10;
+                setPalette('#d95a2b', '#e5a93b', '#361f14');
+                setBg('paper');
+            } else if (preset === 'blackletter') {
+                textInput.value = "The Gothic Revival\nBLACKLETTER 70S";
+                fontSelect.value = "UnifrakturMaguntia";
+                warpSelect.value = "none";
+                depthInput.value = 4;
+                sizeInput.value = 65;
+                bleed.value = 4;
+                rings.value = 2;
+                splatters.value = 25;
+                setPalette('#22120b', '#422416', '#eadbc1');
+                setBg('paper');
+            } else if (preset === 'heavy-black') {
+                textInput.value = "COOPER STYLE\nBLACK WEIGHT";
+                fontSelect.value = "Fraunces";
+                warpSelect.value = "arch-up";
+                depthInput.value = 15;
+                sizeInput.value = 75;
+                bleed.value = 2;
+                rings.value = 1;
+                splatters.value = 15;
+                setPalette('#361f14', '#b84a39', '#e5a93b');
+                setBg('paper');
+            }
+            updateCanvas();
         }
-      });
 
-      // Export JSON
-      document.getElementById('btn-export-json').addEventListener('click', () => {
-        const payload = {
-          synth: 'Modal COBALT8M',
-          exportedAt: new Date().toISOString(),
-          ccValues: state.ccValues
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `cobalt8m-patch-${Date.now()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-      });
+        function setPalette(p1, p2, p3) {
+            primaryColor = p1;
+            secondaryColor = p2;
+            accentColor = p3;
+            updateCanvas();
+        }
 
-      // Import JSON
-      document.getElementById('input-import-json').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            const map = parsed.ccValues || parsed;
-            applyPatchData(map, file.name);
-          } catch {
-            showToast('Invalid JSON patch file.', 'error');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
+        function setBg(style) {
+            bgStyle = style;
+            ['bg-paper', 'bg-coffee', 'bg-trans'].forEach(id => {
+                document.getElementById(id).classList.remove('bg-[#22120b]', 'text-white', 'border-[#d95a2b]');
+            });
+            const activeId = style === 'paper' ? 'bg-paper' : style === 'coffee' ? 'bg-coffee' : 'bg-trans';
+            document.getElementById(activeId).classList.add('bg-[#22120b]', 'text-white', 'border-[#d95a2b]');
+            updateCanvas();
+        }
 
-      // Arp & Sequencer Quick Trigger Buttons
-      document.getElementById('btn-arp-toggle').addEventListener('click', () => {
-        const next = (state.ccValues[58] ?? 0) > 63 ? 0 : 127;
-        sendCC(58, next, true);
-      });
+        function randomizeStains() {
+            manualStains = [];
+            for (let i = 0; i < 6; i++) {
+                manualStains.push({
+                    type: Math.random() > 0.4 ? 'splatter' : 'ring',
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 40 + 15,
+                    opacity: Math.random() * 0.4 + 0.3
+                });
+            }
+            updateCanvas();
+        }
 
-      document.querySelectorAll('.seq-trigger-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const cc = parseInt(btn.getAttribute('data-cc'), 10);
-          const next = (state.ccValues[cc] ?? 0) > 63 ? 0 : 127;
-          sendCC(cc, next, true);
-        });
-      });
+        function clearCanvasStains() {
+            manualStains = [];
+            document.getElementById('coffee-rings').value = 0;
+            document.getElementById('coffee-splatters').value = 0;
+            document.getElementById('bleed-intensity').value = 0;
+            updateCanvas();
+        }
 
-      // System CC Buttons (Omni On/Off, Reset CCs, All Sound Off)
-      document.querySelectorAll('.sys-cc-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const cc = parseInt(btn.getAttribute('data-sys-cc'), 10);
-          sendCC(cc, 0, false);
-          showToast(`Sent System CC ${cc}`, 'info');
-        });
-      });
-    }
+        function addManualStain(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
 
-    // Boot Application
-    window.addEventListener('DOMContentLoaded', () => {
-      buildAllControls();
-      initJoystick();
-      initMiniKeyboard();
-      loadSavedPatchesFromStorage();
-      bindEvents();
-      initWebMIDI();
-    });
-  </script>
+            manualStains.push({
+                type: Math.random() > 0.5 ? 'splatter' : 'ring',
+                x: x,
+                y: y,
+                radius: Math.random() * 35 + 15,
+                opacity: Math.random() * 0.5 + 0.3
+            });
+            updateCanvas();
+        }
+
+        function updateCanvas() {
+            // Read inputs
+            const text = document.getElementById('text-input').value;
+            const fontName = document.getElementById('font-family').value;
+            const fontSize = parseInt(document.getElementById('font-size').value);
+            const letterSpacing = parseInt(document.getElementById('letter-spacing').value);
+            const warp = document.getElementById('warp-effect').value;
+            const depth = parseInt(document.getElementById('shadow-depth').value);
+            const angle = parseInt(document.getElementById('shadow-angle').value) * Math.PI / 180;
+            const bleed = parseInt(document.getElementById('bleed-intensity').value);
+            const rings = parseInt(document.getElementById('coffee-rings').value);
+            const splatters = parseInt(document.getElementById('coffee-splatters').value);
+
+            // Update badges
+            document.getElementById('bleed-val').innerText = bleed;
+            document.getElementById('rings-val').innerText = rings;
+            document.getElementById('splatters-val').innerText = splatters;
+
+            // Clear / draw background
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (bgStyle === 'paper') {
+                ctx.fillStyle = '#fcf8f0';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                // Subtle paper grain
+                ctx.fillStyle = 'rgba(215, 195, 170, 0.1)';
+                for (let i = 0; i < 2000; i++) {
+                    ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, 1.5, 1.5);
+                }
+            } else if (bgStyle === 'coffee') {
+                ctx.fillStyle = '#e8d6bd';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                // Paper grain
+                ctx.fillStyle = 'rgba(140, 90, 50, 0.15)';
+                for (let i = 0; i < 3000; i++) {
+                    ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, 1.5, 1.5);
+                }
+            } else {
+                // Transparent checkered preview
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#f0f0f0';
+                const size = 15;
+                for (let y = 0; y < canvas.height; y += size) {
+                    for (let x = (y / size) % 2 * size; x < canvas.width; x += size * 2) {
+                        ctx.fillRect(x, y, size, size);
+                    }
+                }
+            }
+
+            // Draw coffee rings in background if specified
+            drawProceduralCoffeeRings(rings);
+
+            // Procedural splatters in background
+            drawProceduralSplatters(splatters);
+
+            // Draw manual user clicks
+            drawManualStains();
+
+            // Prepare text styling
+            ctx.font = `900 ${fontSize}px "${fontName}", "Fraunces", cursive, serif`;
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'center';
+
+            const lines = text.split('\n');
+            const lineHeight = fontSize * 1.15;
+            const startY = (canvas.height - (lines.length - 1) * lineHeight) / 2;
+
+            // Draw 1970s typography text with effects
+            lines.forEach((line, lineIndex) => {
+                const y = startY + lineIndex * lineHeight;
+                drawWarpedText(line, canvas.width / 2, y, fontSize, letterSpacing, warp, depth, angle, bleed);
+            });
+
+            // Foreground coffee stain splashes / drips on top of text
+            if (bleed > 2) {
+                drawOverlyingBleedDrops();
+            }
+
+            // Vignette / border texture
+            if (bgStyle !== 'transparent') {
+                const grad = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.width / 3, canvas.width / 2, canvas.height / 2, canvas.width / 1.4);
+                grad.addColorStop(0, 'rgba(0,0,0,0)');
+                grad.addColorStop(1, 'rgba(80, 45, 20, 0.15)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // Draw warped text + 3D extrusion
+        function drawWarpedText(line, centerX, centerY, size, spacing, warp, depth, angle, bleed) {
+            const chars = line.split('');
+            const charWidths = chars.map(c => ctx.measureText(c).width + spacing);
+            const totalWidth = charWidths.reduce((a, b) => a + b, 0);
+            let startX = centerX - totalWidth / 2;
+
+            // Render each character
+            chars.forEach((char, i) => {
+                const curWidth = charWidths[i];
+                const x = startX + curWidth / 2;
+                startX += curWidth;
+
+                // Compute warp offsets
+                let warpY = 0;
+                let angleOffset = 0;
+                const ratio = (x - (centerX - totalWidth / 2)) / totalWidth; // 0 to 1
+
+                if (warp === 'arch-up') {
+                    warpY = -Math.sin(ratio * Math.PI) * 45;
+                } else if (warp === 'arch-down') {
+                    warpY = Math.sin(ratio * Math.PI) * 45;
+                } else if (warp === 'wave') {
+                    warpY = Math.sin(ratio * Math.PI * 2) * 25;
+                    angleOffset = Math.cos(ratio * Math.PI * 2) * 0.15;
+                } else if (warp === 'bulge') {
+                    warpY = (Math.sin(ratio * Math.PI) - 0.5) * 15;
+                }
+
+                ctx.save();
+                ctx.translate(x, centerY + warpY);
+                ctx.rotate(angleOffset);
+
+                // 1. 3D Layer Extrusion (70s Step Shadow)
+                if (depth > 0) {
+                    const steps = Math.min(depth, 25);
+                    const dx = Math.cos(angle);
+                    const dy = Math.sin(angle);
+                    for (let s = steps; s > 0; s--) {
+                        ctx.fillStyle = s === steps ? '#1c0f08' : secondaryColor;
+                        ctx.fillText(char, dx * s, dy * s);
+                        if (bleed > 0) {
+                            ctx.fillStyle = 'rgba(54, 31, 20, 0.2)';
+                            ctx.fillText(char, dx * s + (Math.random() - 0.5) * bleed, dy * s + (Math.random() - 0.5) * bleed);
+                        }
+                    }
+                }
+
+                // 2. Main Character Face
+                ctx.fillStyle = primaryColor;
+                ctx.fillText(char, 0, 0);
+
+                // 3. Ink Bleed / Coffee Porous Bleed effect
+                if (bleed > 0) {
+                    ctx.save();
+                    ctx.globalAlpha = 0.35;
+                    ctx.fillStyle = secondaryColor;
+                    for (let b = 0; b < bleed; b++) {
+                        const bx = (Math.random() - 0.5) * (bleed * 1.5);
+                        const by = (Math.random() - 0.5) * (bleed * 1.5);
+                        ctx.fillText(char, bx, by);
+                    }
+                    ctx.restore();
+                }
+
+                ctx.restore();
+            });
+        }
+
+        // Procedural coffee rings
+        function drawProceduralCoffeeRings(count) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(89, 50, 28, 0.45)';
+            ctx.fillStyle = 'rgba(89, 50, 28, 0.08)';
+            for (let i = 0; i < count; i++) {
+                // Deterministic positioning based on count
+                const x = 150 + (i * 220) % (canvas.width - 250);
+                const y = 120 + (i * 140) % (canvas.height - 240);
+                const r = 50 + (i * 15) % 45;
+
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.lineWidth = Math.random() * 2.5 + 1.5;
+                ctx.stroke();
+
+                // Double concentric ring bleed
+                ctx.beginPath();
+                ctx.arc(x + (Math.random() - 0.5) * 4, y + (Math.random() - 0.5) * 4, r + Math.random() * 3, 0, Math.PI * 2);
+                ctx.lineWidth = Math.random() * 1 + 0.5;
+                ctx.stroke();
+
+                // Faint stain puddle inside
+                ctx.beginPath();
+                ctx.arc(x, y, r - 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Small ring drips
+                for (let d = 0; d < 3; d++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const dx = x + Math.cos(angle) * r;
+                    const dy = y + Math.sin(angle) * r;
+                    ctx.fillStyle = 'rgba(89, 50, 28, 0.5)';
+                    ctx.beginPath();
+                    ctx.arc(dx, dy, Math.random() * 3 + 1, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+
+        // Procedural coffee splatters
+        function drawProceduralSplatters(count) {
+            ctx.save();
+            for (let i = 0; i < count; i++) {
+                const seed = i * 13.5;
+                const x = (Math.sin(seed) * 0.5 + 0.5) * canvas.width;
+                const y = (Math.cos(seed * 0.8) * 0.5 + 0.5) * canvas.height;
+                const size = (Math.sin(seed * 2) * 0.5 + 0.5) * 6 + 1;
+
+                ctx.fillStyle = `rgba(64, 35, 18, ${Math.random() * 0.5 + 0.25})`;
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Tiny tails/drips for larger splatters
+                if (size > 4 && Math.random() > 0.4) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x + (Math.random() - 0.3) * 6, y + Math.random() * 12 + 3);
+                    ctx.strokeStyle = `rgba(64, 35, 18, 0.4)`;
+                    ctx.lineWidth = size * 0.4;
+                    ctx.stroke();
+                }
+            }
+            ctx.restore();
+        }
+
+        // Draw manually added coffee stains
+        function drawManualStains() {
+            ctx.save();
+            manualStains.forEach(stain => {
+                if (stain.type === 'ring') {
+                    ctx.strokeStyle = `rgba(89, 50, 28, ${stain.opacity})`;
+                    ctx.fillStyle = `rgba(89, 50, 28, ${stain.opacity * 0.2})`;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(stain.x, stain.y, stain.radius, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.fill();
+
+                    // Uneven outer rim
+                    ctx.lineWidth = 0.8;
+                    ctx.beginPath();
+                    ctx.arc(stain.x + 2, stain.y - 1, stain.radius + 2, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = `rgba(64, 35, 18, ${stain.opacity})`;
+                    ctx.beginPath();
+                    ctx.arc(stain.x, stain.y, stain.radius * 0.4, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Micro satellite droplets
+                    for (let s = 0; s < 6; s++) {
+                        const ang = Math.random() * Math.PI * 2;
+                        const dist = Math.random() * stain.radius + 5;
+                        ctx.beginPath();
+                        ctx.arc(stain.x + Math.cos(ang) * dist, stain.y + Math.sin(ang) * dist, Math.random() * 3 + 1, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            });
+            ctx.restore();
+        }
+
+        function drawOverlyingBleedDrops() {
+            ctx.save();
+            ctx.fillStyle = 'rgba(54, 31, 20, 0.55)';
+            for (let i = 0; i < 12; i++) {
+                const x = canvas.width / 2 + (Math.random() - 0.5) * 600;
+                const y = canvas.height / 2 + (Math.random() - 0.5) * 150;
+                ctx.beginPath();
+                ctx.arc(x, y, Math.random() * 3 + 1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        // Download as PNG
+        function downloadCanvas(format) {
+            const link = document.createElement('a');
+            link.download = `70s_coffee_stain_typography_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // Download Specimen PDF / Sheet
+        function downloadSpecimen() {
+            // Generates a vintage Specimen Poster print view
+            const printCanvas = document.createElement('canvas');
+            printCanvas.width = 1200;
+            printCanvas.height = 1600;
+            const pctx = printCanvas.getContext('2d');
+
+            // Paper BG
+            pctx.fillStyle = '#fcf8f0';
+            pctx.fillRect(0, 0, 1200, 1600);
+
+            // Specimen borders
+            pctx.strokeStyle = '#22120b';
+            pctx.lineWidth = 4;
+            pctx.strokeRect(30, 30, 1140, 1540);
+            pctx.lineWidth = 1.5;
+            pctx.strokeRect(38, 38, 1124, 1524);
+
+            // Coffee rings & splashes on specimen sheet
+            pctx.strokeStyle = 'rgba(89, 50, 28, 0.35)';
+            pctx.beginPath();
+            pctx.arc(150, 250, 70, 0, Math.PI*2);
+            pctx.stroke();
+            pctx.beginPath();
+            pctx.arc(950, 1400, 90, 0, Math.PI*2);
+            pctx.stroke();
+
+            // Header text
+            pctx.fillStyle = '#22120b';
+            pctx.font = '900 18px "Space Grotesk", sans-serif';
+            pctx.fillText("TYPE SPECIMEN • LIBREOFFICE COMPATIBLE TTF DESIGN SYSTEM", 60, 80);
+
+            pctx.font = '900 48px "Pirata One", cursive';
+            pctx.fillText("THE 1970s COFFEE STAIN TYPE SYSTEM", 60, 140);
+
+            pctx.font = 'italic 16px "DM Sans", sans-serif';
+            pctx.fillText("Curated 70s Gothic & Heavy 'Black' Display Type Specimen Sheet", 60, 175);
+
+            pctx.lineWidth = 2;
+            pctx.beginPath();
+            pctx.moveTo(60, 200);
+            pctx.lineTo(1140, 200);
+            pctx.stroke();
+
+            // Render current Canvas into the specimen
+            pctx.drawImage(canvas, 100, 220, 1000, 700);
+
+            // Specimen character set at bottom
+            pctx.font = '900 24px "Space Grotesk", sans-serif';
+            pctx.fillText("FULL CHARACTER GLYPH SYSTEM (A–Z, 0–9)", 60, 960);
+
+            const fontName = document.getElementById('font-family').value;
+            pctx.font = `900 42px "${fontName}", serif`;
+            pctx.fillText("A B C D E F G H I J K L M", 60, 1030);
+            pctx.fillText("N O P Q R S T U V W X Y Z", 60, 1090);
+            pctx.fillText("0 1 2 3 4 5 6 7 8 9 & ? ! @", 60, 1150);
+
+            // Footer / details
+            pctx.font = '900 14px "DM Sans", sans-serif';
+            pctx.fillText("TYPOGRAPHIC WEIGHT: HEAVY BLACK • STYLE: 1970s GOTHIC REVIVAL & WOODBLOCK", 60, 1220);
+
+            // Download trigger
+            const link = document.createElement('a');
+            link.download = `70s_type_specimen_sheet_${fontName}.png`;
+            link.href = printCanvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // Generate quick glyph reference preview strip
+        function generateGlyphs() {
+            const strip = document.getElementById('glyph-preview-strip');
+            strip.innerHTML = '';
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&!?'.split('');
+            chars.forEach(c => {
+                const div = document.createElement('div');
+                div.className = "bg-[#fcf8f0] p-1.5 border border-[#22120b]/30 rounded text-center cursor-pointer hover:bg-[#d95a2b] hover:text-white transition-all text-sm font-black";
+                div.innerText = c;
+                div.onclick = () => {
+                    document.getElementById('text-input').value = c;
+                    updateCanvas();
+                };
+                strip.appendChild(div);
+            });
+        }
+
+        generateGlyphs();
+        updateCanvas();
+    </script>
 </body>
 </html>
